@@ -6,6 +6,7 @@ import Hero from '../components/home/Hero.astro';
 import Highlights from '../components/home/Highlights.astro';
 import Projects from '../components/home/Projects.astro';
 import Experience from '../components/home/Experience.astro';
+import About from '../components/home/About.astro';
 
 const content = await getContent();
 const { site } = content;
@@ -16,4 +17,5 @@ const { site } = content;
   <Highlights stats={site.stats} />
   <Projects content={content} />
   <Experience content={content} />
+  <About content={content} />
 </BaseLayout>

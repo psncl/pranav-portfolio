@@ -1,0 +1,149 @@
+---
+// A recommendation: the pull quote large, the full text behind a disclosure,
+// and who wrote it with how they know Pranav.
+import type { Testimonial } from '../../lib/content';
+
+interface Props {
+  testimonial: Testimonial;
+  eyebrow: string;
+  title?: string;
+}
+
+const { testimonial: t, eyebrow, title } = Astro.props;
+const initials = t.author.name
+  .split(' ')
+  .map((n) => n[0])
+  .join('');
+---
+
+<figure class="rec">
+  <div class="rec__head">
+    <p class="eyebrow rec__eyebrow">{eyebrow}</p>
+    {title && <h3 class="rec__title">{title}</h3>}
+  </div>
+  <blockquote class="rec__quote">
+    <p class="rec__pull">“{t.pull}”</p>
+    <details class="rec__full">
+      <summary>Read the full recommendation</summary>
+      <div class="rec__full-text">
+        {t.quote.map((q) => <p>{q}</p>)}
+      </div>
+    </details>
+  </blockquote>
+  <figcaption class="rec__by">
+    <span class="rec__avatar" aria-hidden="true">{initials}</span>
+    <span class="rec__who">
+      {
+        t.author.url ? (
+          <a class="pk-link rec__name" href={t.author.url} target="_blank" rel="noopener">
+            {t.author.name}
+          </a>
+        ) : (
+          <span class="rec__name">{t.author.name}</span>
+        )
+      }
+      <span>
+        {t.author.title}
+        {t.author.organization && `, ${t.author.organization.name}`}
+      </span>
+      {t.relationLine && <span>{t.relationLine}</span>}
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .rec {
+    margin: 0;
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+  }
+  .rec__head {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .rec__eyebrow {
+    color: var(--accent);
+  }
+  .rec__title {
+    font: 400 26px/32px var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .rec__quote {
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: 62ch;
+  }
+  .rec__pull {
+    font: 400 22px/31px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .rec__full summary {
+    width: fit-content;
+    cursor: pointer;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  .rec__full summary:hover {
+    color: var(--accent);
+  }
+  .rec__full summary:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    text-decoration: none;
+    box-shadow: 0 -2px var(--focus), 0 4px var(--on-focus);
+  }
+  .rec__full-text {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    color: var(--ink-muted);
+  }
+  .rec__by {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .rec__avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--surface-spotlight);
+    color: var(--accent);
+    font: 600 16px/1 var(--font-sans);
+    letter-spacing: 0.04em;
+  }
+  .rec__who {
+    display: grid;
+    gap: 2px;
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  .rec__name {
+    font: 500 17px/24px var(--font-sans);
+    color: var(--ink);
+  }
+  @media (min-width: 768px) {
+    .rec {
+      padding: var(--space-10);
+    }
+    .rec__title {
+      font-size: 32px;
+      line-height: 38px;
+    }
+    .rec__pull {
+      font-size: 26px;
+      line-height: 36px;
+    }
+  }
+</style>

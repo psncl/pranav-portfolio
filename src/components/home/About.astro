@@ -1,0 +1,179 @@
+---
+// About: a night section with the portrait, the story so far, core skills,
+// education and awards, then the recommendation.
+import { Image } from 'astro:assets';
+import Section from '../ui/Section.astro';
+import Tag from '../ui/Tag.astro';
+import Icon from '../ui/Icon.astro';
+import Recommendation from './Recommendation.astro';
+import type { Content } from '../../lib/content';
+
+interface Props {
+  content: Content;
+}
+
+const { site, coreSkills, education, achievements, testimonials } = Astro.props.content;
+const copy = site.sections.about;
+const awards = achievements.filter((a) => a.kind === 'personal');
+---
+
+<Section theme="night" id="about" aria-labelledby="about-title">
+  <div class="about">
+    <figure class="about__portrait">
+      <Image src={site.portrait.src} alt={site.portrait.alt} widths={[380, 760]} sizes="(min-width: 900px) 380px, 80vw" />
+      <figcaption class="small">
+        <Icon name="pin" size={16} />
+        {site.location}
+      </figcaption>
+    </figure>
+
+    <div class="about__body">
+      <div class="about__head">
+        <p class="eyebrow about__eyebrow">{copy.eyebrow}</p>
+        {copy.title && <h2 id="about-title" class="about__title">{copy.title}</h2>}
+      </div>
+      <div class="about__prose">
+        {site.about.map((para) => <p>{para}</p>)}
+      </div>
+
+      <div class="about__block">
+        <h3 class="eyebrow about__mini">Core skills</h3>
+        <ul class="about__skills" aria-label="Core skills">
+          {
+            coreSkills.map((s) => (
+              <li>
+                <Tag variant="code">{s.name}</Tag>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="about__facts">
+        <div class="about__block">
+          <h3 class="eyebrow about__mini">Education</h3>
+          <ul class="about__list">
+            {
+              education.map((e) => (
+                <li>
+                  <strong>{e.course}</strong>
+                  <span>
+                    {e.organization.name} · {e.period}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          awards.length > 0 && (
+            <div class="about__block">
+              <h3 class="eyebrow about__mini">Awards</h3>
+              <ul class="about__list">
+                {awards.map((a) => (
+                  <li>
+                    <strong>{a.title}</strong>
+                    <span>{a.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  {testimonials.map((t) => <Recommendation testimonial={t} eyebrow={site.sections.testimonials.eyebrow} title={site.sections.testimonials.title} />)}
+</Section>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-10);
+  }
+  .about__portrait {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    max-width: 380px;
+  }
+  .about__portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  .about__portrait figcaption {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-muted);
+  }
+  .about__body {
+    display: grid;
+    gap: var(--space-8);
+    align-content: start;
+    min-width: 0;
+  }
+  .about__head {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .about__eyebrow,
+  .about__mini {
+    color: var(--accent);
+  }
+  .about__title {
+    font: 400 34px/40px var(--font-sans);
+    letter-spacing: -0.025em;
+  }
+  .about__prose {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+  .about__block {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .about__skills {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .about__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-8);
+  }
+  .about__list {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .about__list li {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .about__list strong {
+    font-weight: 500;
+  }
+  .about__list span {
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  @media (min-width: 768px) {
+    .about__title {
+      font-size: 48px;
+      line-height: 53px;
+    }
+  }
+  @media (min-width: 900px) {
+    .about {
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: var(--space-15);
+    }
+  }
+</style>
