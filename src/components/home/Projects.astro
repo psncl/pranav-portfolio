@@ -14,11 +14,12 @@ interface Props {
 const { site, projects, featuredProject: featured } = Astro.props.content;
 const copy = site.sections.projects;
 const others = projects.filter((p) => p !== featured);
-const featuredMeta = featured
-  ? [featured.updated && `Updated ${formatDate(featured.updated)}`, featured.status === 'wip' && featured.roadmap[0] && `Next up: ${featured.roadmap[0]}`]
-      .filter(Boolean)
-      .join(' · ')
-  : '';
+const featuredTags = featured
+  ? [
+      featured.updated && `Updated ${formatDate(featured.updated)}`,
+      featured.status === 'wip' && featured.roadmap[0] && `Next up: ${featured.roadmap[0]}`,
+    ].filter((t): t is string => Boolean(t))
+  : [];
 ---
 
 <Section theme="night" id="projects" eyebrow={copy.eyebrow} title={copy.title} lede={copy.lede}>
@@ -32,7 +33,7 @@ const featuredMeta = featured
         description={featured.tagline}
         image={featured.image}
         status={featured.status}
-        meta={featuredMeta || undefined}
+        tags={featuredTags}
       />
     )
   }

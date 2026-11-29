@@ -1,10 +1,15 @@
 ---
 // The one highlighted item per page (after data.gov.uk's Spotlight panel).
-// Desktop: big heading left, thumbnail + title + description right.
+// Desktop: big heading left; title, description and tags right.
 // Phones: stacks, and the heading drops to an accent eyebrow.
+//
+// With `image`, the picture covers the whole panel and the content sits over its
+// lower part, darkened towards the bottom so it reads on any picture (the same
+// treatment as the project cards). Without it, the panel is a warm tint.
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import StatusTag from './StatusTag.astro';
+import Tag from './Tag.astro';
 
 interface Props {
   heading: string;
@@ -13,38 +18,58 @@ interface Props {
   description: string;
   image?: { src: ImageMetadata; alt: string };
   status?: 'wip' | 'complete';
-  /** One short line under the description, e.g. "Updated 17 Nov 2026 · Next up: Skybox". */
-  meta?: string;
+  /** Short facts shown as tags after the status, e.g. ["Updated 17 Nov 2026", "Next up: Skybox"]. */
+  tags?: string[];
   /** Heading level of the panel heading; the item title is one level below. Defaults to 2. */
   level?: 2 | 3;
 }
 
-const { heading, title, href, description, image, status, meta, level = 2 } = Astro.props;
+const { heading, title, href, description, image, status, tags = [], level = 2 } = Astro.props;
 const Heading = level === 2 ? 'h2' : 'h3';
 const Title = level === 2 ? 'h3' : 'h4';
+const hasTags = Boolean(status) || tags.length > 0;
 ---
 
-<section class="pk-spotlight" aria-label={heading}>
+<section
+  class:list={['pk-spotlight', { 'pk-spotlight--cover': image }]}
+  aria-label={heading}
+  data-theme={image ? 'night' : undefined}
+>
+  {
+    image && (
+      <Image
+        class="pk-spotlight__cover"
+        src={image.src}
+        alt={image.alt}
+        widths={[800, 1400, 2000]}
+        sizes="(min-width: 1200px) 1116px, 100vw"
+      />
+    )
+  }
   <Heading class="pk-spotlight__heading">{heading}</Heading>
-  <div class="pk-spotlight__item">
+  <div class="pk-spotlight__text">
+    <Title class="pk-spotlight__title">
+      <a class="pk-link" href={href}>{title}</a>
+    </Title>
+    <p class="pk-spotlight__desc">{description}</p>
     {
-      image && (
-        <Image class="pk-spotlight__thumb" src={image.src} alt={image.alt} width={240} height={240} fit="cover" />
+      hasTags && (
+        <div class="pk-spotlight__tags">
+          {status && <StatusTag status={status} />}
+          {tags.map((t) => (
+            <Tag>{t}</Tag>
+          ))}
+        </div>
       )
     }
-    <div class="pk-spotlight__text">
-      <Title class="pk-spotlight__title">
-        <a class="pk-link" href={href}>{title}</a>
-        {status && <StatusTag status={status} />}
-      </Title>
-      <p class="pk-spotlight__desc">{description}</p>
-      {meta && <p class="pk-spotlight__meta">{meta}</p>}
-    </div>
   </div>
 </section>
 
 <style>
   .pk-spotlight {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -61,46 +86,91 @@ const Title = level === 2 ? 'h3' : 'h4';
     color: var(--accent);
     text-align: center;
   }
-  .pk-spotlight__item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    width: 100%;
-    min-width: 0;
-  }
-  .pk-spotlight :global(.pk-spotlight__thumb) {
-    width: 88px;
-    height: 88px;
-    flex: none;
-    border-radius: var(--radius-md);
-    object-fit: cover;
-    background: var(--bg);
-  }
   .pk-spotlight__text {
     display: grid;
     gap: var(--space-2);
+    width: 100%;
     min-width: 0;
   }
   .pk-spotlight__title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
     font: 500 22px/28px var(--font-sans);
     letter-spacing: -0.01em;
   }
   .pk-spotlight__desc {
     color: var(--ink-muted);
   }
-  .pk-spotlight__meta {
-    font: 400 15px/22px var(--font-sans);
-    color: var(--ink-muted);
+  .pk-spotlight__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
   }
+  /* Tags on the tint need the section ground behind them. */
+  .pk-spotlight__tags :global(.pk-tag:not(.pk-tag--wip):not(.pk-tag--done)) {
+    background: var(--bg);
+  }
+
+  /* ---- Cover: the picture fills the panel; content sits on its lower part ---- */
+  .pk-spotlight--cover {
+    justify-content: flex-end;
+    min-height: 420px;
+    padding-top: var(--space-15);
+    background: #000000; /* behind the picture, whatever the section */
+  }
+  .pk-spotlight--cover :global(.pk-spotlight__cover) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%; /* a wide panel crops top and bottom: keep the top in view */
+  }
+  /* Darkens the picture towards the bottom, where the content sits. */
+  .pk-spotlight--cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(5 6 10 / 0) 0%,
+      rgb(5 6 10 / 0.35) 35%,
+      rgb(5 6 10 / 0.85) 65%,
+      rgb(5 6 10 / 0.95) 100%
+    );
+  }
+  .pk-spotlight--cover .pk-spotlight__heading {
+    align-self: stretch;
+    text-align: left; /* in line with the text below it */
+  }
+  .pk-spotlight--cover .pk-spotlight__text {
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
+  }
+  .pk-spotlight--cover .pk-spotlight__desc {
+    color: var(--ink);
+    opacity: 0.88;
+  }
+  .pk-spotlight--cover .pk-spotlight__tags {
+    text-shadow: none;
+  }
+  .pk-spotlight--cover .pk-spotlight__tags :global(.pk-tag) {
+    background: rgb(10 11 16 / 0.7);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
   @media (min-width: 768px) {
     .pk-spotlight {
       flex-direction: row;
       gap: var(--space-8);
       padding: var(--space-8);
+    }
+    .pk-spotlight--cover {
+      align-items: flex-end;
+      min-height: 480px;
+      padding: var(--space-10);
     }
     .pk-spotlight__heading {
       flex: 1 1 50%;
@@ -111,12 +181,8 @@ const Title = level === 2 ? 'h3' : 'h4';
       color: var(--ink);
       text-align: left;
     }
-    .pk-spotlight__item {
+    .pk-spotlight__text {
       flex: 1 1 50%;
-    }
-    .pk-spotlight :global(.pk-spotlight__thumb) {
-      width: 120px;
-      height: 120px;
     }
     .pk-spotlight__title {
       font-size: 26px;
