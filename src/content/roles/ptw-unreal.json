@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../.astro/collections/roles.schema.json",
+  "title": "Software Developer (Unreal Engine)",
+  "organization": "pole-to-win",
+  "location": "Hyderabad, India",
+  "start": "2021-03",
+  "end": "2023-09",
+  "timelineLabel": "Unreal & C++ developer",
+  "headline": "Cut an Android game's APK from 1 GB to 45 MB with runtime-mounted PAK files, mentored engineers new to Unreal, and built C++ engine modules with Lua scripting.",
+  "summary": "Engine, gameplay and build-size work across three projects in Unreal Engine and C++.",
+  "impact": [
+    { "id": "apk-size", "value": "1 GB → 45 MB", "label": "APK size, by streaming game content as PAK files mounted at runtime" },
+    { "id": "mentoring", "value": "Mentor", "label": "onboarded engineers and technical artists who were new to Unreal Engine" },
+    { "id": "engine-modules", "value": "3", "label": "engine modules built in C++: input, debugger and profiler" }
+  ],
+  "stack": ["cpp", "unreal-engine", "lua", "android", "multithreading"],
+  "groups": [
+    {
+      "title": "Game engine",
+      "points": [
+        "Developed a C++ game engine with gameplay architecture, game state management and multithreaded systems.",
+        "Integrated Lua scripting so gameplay logic can drive engine modules.",
+        "Built three engine modules: input, debugger and profiler.",
+        "Used the abstract factory pattern to support each target API and platform."
+      ]
+    },
+    {
+      "title": "Mobile RTS game",
+      "points": [
+        "Cut the APK from 1 GB to 45 MB by packaging gameplay, lobby, shop and level content as PAK files mounted at runtime and loaded asynchronously through soft references. On-demand loading also lowered RAM usage and improved cache hit rates.",
+        "Implemented the gameplay framework and engine-side systems for movement, collision and game state in Unreal Engine and C++.",
+        "Worked on gameplay systems, UI and shaders for an Android multiplayer title.",
+        "Built an Unreal plugin with UPL to integrate an ad SDK, designed so another SDK can be swapped in with minimal code changes.",
+        "Designed the architecture to decouple UI from gameplay logic."
+      ]
+    },
+    {
+      "title": "Endless runner",
+      "points": [
+        "Built an Unreal Engine 4 endless runner with multithreaded background loading and object pooling for runtime performance."
+      ]
+    }
+  ]
+}

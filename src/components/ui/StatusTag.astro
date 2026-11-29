@@ -1,0 +1,11 @@
+---
+// A project's status from the content files, as a Tag with its word.
+import Tag from './Tag.astro';
+
+interface Props {
+  status: 'wip' | 'complete';
+}
+const { status } = Astro.props;
+---
+
+{status === 'wip' ? <Tag variant="wip">WIP</Tag> : <Tag variant="done">Complete</Tag>}

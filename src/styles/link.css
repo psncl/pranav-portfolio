@@ -1,0 +1,21 @@
+/* Inline text link. Global because it appears in prose from many components. */
+
+.pk-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  transition: color var(--duration) var(--ease);
+}
+.pk-link:hover {
+  color: var(--accent);
+  text-decoration-thickness: 3px;
+}
+.pk-link:focus-visible {
+  outline: 3px solid transparent;
+  color: var(--on-focus);
+  background: var(--focus);
+  text-decoration: none;
+  box-shadow: 0 -2px var(--focus), 0 4px var(--on-focus);
+}

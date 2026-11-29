@@ -1,0 +1,66 @@
+---
+// A tinted, centred panel (after data.gov.uk's home cards): title, one sentence, one button.
+// Use inside CardGrid. Pass the action as href + cta, or put your own in the "action" slot.
+import Button from './Button.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  href?: string;
+  cta?: string;
+  /** Heading level for the title. Defaults to h3 (cards sit under a section h2). */
+  as?: 'h2' | 'h3' | 'h4';
+}
+
+const { title, description, href, cta, as: Heading = 'h3' } = Astro.props;
+const hasAction = Astro.slots.has('action') || Boolean(href && cta);
+---
+
+<article class="pk-card">
+  <Heading class="pk-card__title">{title}</Heading>
+  {description && <p class="pk-card__body">{description}</p>}
+  <slot />
+  {
+    hasAction && (
+      <div class="pk-card__action">
+        <slot name="action">{href && cta && <Button href={href}>{cta}</Button>}</slot>
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .pk-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-10) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    color: var(--ink);
+    text-align: center;
+  }
+  .pk-card__title {
+    font: 400 26px/32px var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .pk-card__body {
+    max-width: 40ch;
+    color: var(--ink-muted);
+  }
+  .pk-card__action {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  @media (min-width: 768px) {
+    .pk-card {
+      padding: var(--space-10);
+    }
+    .pk-card__title {
+      font-size: 32px;
+      line-height: 38px;
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../.astro/collections/caseStudies.schema.json",
+  "role": "ptw-unreal",
+  "title": "How the APK went from 1 GB to 45 MB",
+  "summary": "Cutting an Unreal Engine Android game's APK from 1 GB to 45 MB by streaming its content as PAK files mounted at runtime.",
+  "size": {
+    "beforeMB": 1000,
+    "afterMB": 45,
+    "shipped": ["Main menu", "Downloader module"],
+    "onDemand": ["Gameplay", "Lobby", "Shop", "Levels"]
+  },
+  "stack": ["unreal-engine", "cpp", "pak-files", "soft-references", "async-loading", "android"],
+  "challenge": "The APK was too large to upload to the Play Store, and load times were long.",
+  "insight": "PUBG Mobile ships multi-gigabyte maps from an APK of around 83 MB, so its content had to be downloaded on demand. I set out to do the same.",
+  "approach": [
+    "Packaged gameplay, lobby, shop and level content as PAK files that are downloaded and mounted at runtime.",
+    "Replaced hard references with soft references, so assets load asynchronously when needed and unload when they are not."
+  ],
+  "results": [
+    "The APK dropped from 1 GB to 45 MB. It now ships only the main menu and the module that downloads everything else.",
+    "Loading and unloading assets on demand lowered RAM usage.",
+    "Loading only the PAK files in use improved cache hit rates."
+  ]
+}

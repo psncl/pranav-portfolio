@@ -1,0 +1,48 @@
+---
+// One measured result: big figure (unit in accent) above a label giving its context.
+// Use inside StatGrid. Values come from getContent(), never typed by hand.
+interface Props {
+  value: string;
+  unit?: string;
+  label: string;
+}
+const { value, unit, label } = Astro.props;
+---
+
+<div class="pk-stat">
+  <dt class="pk-stat__label">{label}</dt>
+  <dd class="pk-stat__value">{value}{unit && <span class="pk-stat__unit">{unit}</span>}</dd>
+</div>
+
+<style>
+  .pk-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    min-width: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .pk-stat__value {
+    margin: 0;
+    font: 400 40px/44px var(--font-sans);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .pk-stat__unit {
+    color: var(--accent);
+  }
+  .pk-stat__label {
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+    max-width: 30ch;
+  }
+  @media (min-width: 768px) {
+    .pk-stat__value {
+      font-size: 56px;
+      line-height: 56px;
+    }
+  }
+</style>

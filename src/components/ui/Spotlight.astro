@@ -1,0 +1,115 @@
+---
+// The one highlighted item per page (after data.gov.uk's Spotlight panel).
+// Desktop: big heading left, thumbnail + title + description right.
+// Phones: stacks, and the heading drops to an accent eyebrow.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import StatusTag from './StatusTag.astro';
+
+interface Props {
+  heading: string;
+  title: string;
+  href: string;
+  description: string;
+  image?: { src: ImageMetadata; alt: string };
+  status?: 'wip' | 'complete';
+}
+
+const { heading, title, href, description, image, status } = Astro.props;
+---
+
+<section class="pk-spotlight" aria-label={heading}>
+  <h2 class="pk-spotlight__heading">{heading}</h2>
+  <div class="pk-spotlight__item">
+    {
+      image && (
+        <Image class="pk-spotlight__thumb" src={image.src} alt={image.alt} width={240} height={240} fit="cover" />
+      )
+    }
+    <div class="pk-spotlight__text">
+      <h3 class="pk-spotlight__title">
+        <a class="pk-link" href={href}>{title}</a>
+        {status && <StatusTag status={status} />}
+      </h3>
+      <p class="pk-spotlight__desc">{description}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pk-spotlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-spotlight);
+    color: var(--ink);
+  }
+  .pk-spotlight__heading {
+    font: 600 13px/16px var(--font-sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-align: center;
+  }
+  .pk-spotlight__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    width: 100%;
+    min-width: 0;
+  }
+  .pk-spotlight :global(.pk-spotlight__thumb) {
+    width: 88px;
+    height: 88px;
+    flex: none;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: var(--bg);
+  }
+  .pk-spotlight__text {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .pk-spotlight__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font: 500 22px/28px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .pk-spotlight__desc {
+    color: var(--ink-muted);
+  }
+  @media (min-width: 768px) {
+    .pk-spotlight {
+      flex-direction: row;
+      gap: var(--space-8);
+      padding: var(--space-8);
+    }
+    .pk-spotlight__heading {
+      flex: 1 1 50%;
+      padding-right: var(--space-8);
+      font: 400 42px/48px var(--font-sans);
+      letter-spacing: -0.025em;
+      text-transform: none;
+      color: var(--ink);
+      text-align: left;
+    }
+    .pk-spotlight__item {
+      flex: 1 1 50%;
+    }
+    .pk-spotlight :global(.pk-spotlight__thumb) {
+      width: 120px;
+      height: 120px;
+    }
+    .pk-spotlight__title {
+      font-size: 26px;
+      line-height: 32px;
+    }
+  }
+</style>

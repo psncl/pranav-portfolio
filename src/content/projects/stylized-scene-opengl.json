@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "title": "Stylized Scene in OpenGL",
+  "status": "complete",
+  "order": 4,
+  "year": "2023",
+  "category": "Rendering",
+  "role": "Solo developer",
+  "platforms": ["windows"],
+  "education": "newcastle-msc",
+  "tagline": "A real-time stylized scene with GPU instancing, culling and cel shading.",
+  "summary": "MSc coursework at Newcastle University: a space scene and an instanced low-poly forest, with deferred lighting, post-processing and cel shading.",
+  "metrics": [
+    { "id": "grade", "value": "74", "label": "out of 100, MSc coursework grade" },
+    { "id": "forest-draw-calls", "value": "1", "label": "draw call for each instanced forest" }
+  ],
+  "overview": [
+    "A real-time rendering project built for my MSc coursework at Newcastle University, in C++, OpenGL and GLSL. It opens on a space scene and moves to a stylized low-poly world with a forest, mountains and a building.",
+    "The code is structured with object-oriented design so each system stays modular. Forests are drawn with GPU instancing, and CPU-side frustum culling with sphere tests keeps off-screen objects out of the frame."
+  ],
+  "highlights": [
+    "GPU instancing draws whole forests of trees in a single draw call",
+    "CPU frustum culling with bounding-sphere tests",
+    "Deferred rendering with specular lighting",
+    "Post-processing in GLSL: saturation, desaturation and blur",
+    "Cel shading across the scene for the stylized look",
+    "Graded 74 out of 100"
+  ],
+  "tech": ["cpp", "opengl", "glsl", "gpu-instancing", "deferred-shading"],
+  "image": {
+    "src": "../../assets/projects/stylized-scene-opengl/cover.webp",
+    "alt": "A low-poly forest of dark green trees on bright grass with grey mountains and a building under a night sky"
+  },
+  "video": {
+    "src": "/video/stylized-scene-1080.mp4",
+    "srcSmall": "/video/stylized-scene-480.mp4",
+    "poster": "/video/stylized-scene-poster.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": "PT18S",
+    "uploadDate": "2024-02-17",
+    "captionBand": { "edge": "bottom", "height": 280 },
+    "caption": "The space scene, then the stylized forest rendered with GPU instancing."
+  }
+}

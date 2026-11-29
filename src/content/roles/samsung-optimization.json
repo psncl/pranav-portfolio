@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../.astro/collections/roles.schema.json",
+  "title": "Game Optimization Engineer",
+  "organization": "samsung",
+  "location": "Staines, UK",
+  "start": "2025-07",
+  "end": null,
+  "timelineLabel": "Game Optimization Engineer",
+  "headline": "Unity and Unreal optimization plugins and tooling for an upcoming Samsung flagship. A binary IPC protocol cut bandwidth by 32%, and I co-authored a patent application.",
+  "summary": "Optimization tooling and engine plugins for an unannounced project.",
+  "impact": [
+    { "id": "ipc-bandwidth", "value": "32%", "label": "less inter-process bandwidth after replacing JSON with a binary protocol" }
+  ],
+  "stack": ["cpp", "csharp", "unreal-engine", "unity", "renderdoc", "nsight-graphics"],
+  "points": [
+    "Developed high-performance Unity and Unreal Engine plugins that communicate with internal optimization tools.",
+    "Replaced JSON with a compact binary protocol, cutting inter-process communication bandwidth by about 32%.",
+    "Reviewed profiling reports for games moved from PC to mobile and found gaps, such as a major studio's mobile engine missing frustum culling.",
+    "Co-authored a patent application on novel techniques for improving rendering performance.",
+    "Built a plug-and-play performance optimization toolset selected for integration into an upcoming Samsung flagship device."
+  ]
+}

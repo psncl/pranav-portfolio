@@ -1,0 +1,4 @@
+[
+  { "id": "newcastle-msc", "degree": "MSc", "field": "Computer Games Engineering", "grade": "Distinction", "organization": "newcastle-university", "start": "2023", "end": "2024", "timelineLabel": "MSc, Distinction" },
+  { "id": "sirt-be", "degree": "Bachelor of Engineering", "field": "Computer Engineering", "organization": "sirt-bhopal", "start": "2016", "end": "2020" }
+]

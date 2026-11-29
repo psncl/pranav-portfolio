@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "title": "Project V — Vulkan Engine",
+  "shortTitle": "Project V",
+  "status": "wip",
+  "featured": true,
+  "order": 1,
+  "updated": "2026-11-17",
+  "updateNote": "Work in progress, updated after every PR.",
+  "year": "2026",
+  "category": "Game engine",
+  "role": "Solo developer",
+  "platforms": ["windows"],
+  "tagline": "A C++20 game engine with a hand-written Vulkan 1.3 renderer.",
+  "summary": "Built from scratch as the foundation for rendering an Interstellar-style wormhole and skybox.",
+  "overview": [
+    "A C++20 game engine with a hand-written Vulkan 1.3 renderer, built from scratch as the foundation for rendering an Interstellar-style wormhole and skybox."
+  ],
+  "architecture": "Three modules. There's an abstract core interface (IRenderer, IWindow), an engine layer (EnTT ECS, mesh and shader managers, Assimp import), and a Vulkan backend that implements the core interface. Every Vulkan object is a move-only RAII wrapper paired with a fluent, validating builder.",
+  "highlightsTitle": "Working now",
+  "highlights": [
+    "FBX meshes loaded from disk and uploaded to the GPU",
+    "Meshes staged into device-local memory, with a direct-write path for unified-memory GPUs",
+    "Depth testing with a swapchain-sized depth attachment",
+    "Pipeline cache keyed on shader pairs",
+    "ECS rotate system",
+    "Perspective camera (left-handed, Z-up)",
+    "Per-frame camera uniform buffer in a descriptor set, model matrix as a push constant",
+    "Frames in flight with fence and semaphore synchronisation"
+  ],
+  "knownIssues": [
+    "Swapchain resize isn't handled, so the depth image and framebuffers stay at their original size."
+  ],
+  "roadmap": [
+    "Skybox",
+    "Compute pipeline that ray-marches light paths through curved spacetime to render the wormhole's gravitational lensing"
+  ],
+  "tech": ["cpp", "vulkan", "cmake", "glm", "entt", "glfw", "assimp", "spdlog"],
+  "image": {
+    "src": "../../assets/projects/project-v/cover.webp",
+    "alt": "Two solid vertex-coloured cubes, depth-tested so near faces hide far ones, rendered by the Project V Vulkan backend on a black background"
+  },
+  "video": {
+    "src": "/video/project-v-720.mp4",
+    "srcSmall": "/video/project-v-480.mp4",
+    "poster": "/video/project-v-poster.webp",
+    "width": 1280,
+    "height": 720,
+    "duration": "PT4S",
+    "uploadDate": "2026-11-01",
+    "caption": "Two cubes rotated by the ECS, each with its own model matrix, depth-tested so near faces hide far ones."
+  },
+  "gallery": [
+    {
+      "title": "Frames in flight & draw loop",
+      "caption": "The CPU records frame N+1 while the GPU is still on frame N. Each frame in flight has its own camera uniform buffer and descriptor set, and only the model matrix is pushed per draw.",
+      "src": "../../assets/projects/project-v/frames.webp",
+      "alt": "C++ source for vulkanRenderer beginFrame, draw and endFrame showing the fence wait, camera uniform write, descriptor set bind, push constants and queue submit"
+    },
+    {
+      "title": "Pipeline creation with RAII + builders",
+      "caption": "An API-agnostic pipeline description goes in and a Vulkan pipeline comes out, with the camera descriptor set at set 0 and the model matrix as a push constant, all from move-only RAII wrappers and validating builders.",
+      "src": "../../assets/projects/project-v/pipeline.webp",
+      "alt": "C++ source for vulkanRenderer createGraphicsPipeline using shader module, pipeline layout (descriptor set and push constant) and graphics pipeline builders"
+    }
+  ],
+  "links": [
+    { "label": "Engine", "url": "https://github.com/TheBossBaby/project-v-engine", "icon": "github" },
+    { "label": "Core interfaces", "url": "https://github.com/TheBossBaby/project-v-core", "icon": "github" },
+    { "label": "Vulkan backend", "url": "https://github.com/TheBossBaby/project-v-vulkan", "icon": "github" }
+  ]
+}

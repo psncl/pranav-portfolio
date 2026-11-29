@@ -1,0 +1,36 @@
+---
+// A small label (after data.gov.uk's spotlight tag).
+// neutral: a platform or year · code: stack items and API names, in JetBrains Mono ·
+// wip / done: status, always with the word (use StatusTag for project status).
+interface Props {
+  variant?: 'neutral' | 'code' | 'wip' | 'done';
+}
+const { variant = 'neutral' } = Astro.props;
+---
+
+<span class:list={['pk-tag', `pk-tag--${variant}`]}><slot /></span>
+
+<style>
+  .pk-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 7px;
+    border-radius: var(--radius-sm);
+    font: 500 14px/1.2 var(--font-sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+    background: var(--surface-card);
+    color: var(--ink);
+  }
+  .pk-tag--code {
+    font: 500 13px/1.2 var(--font-mono);
+  }
+  .pk-tag--wip {
+    background: var(--status-wip-soft);
+    color: var(--status-wip);
+  }
+  .pk-tag--done {
+    background: var(--status-done-soft);
+    color: var(--status-done);
+  }
+</style>

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../.astro/collections/roles.schema.json",
+  "title": "Game Client Development Intern",
+  "organization": "tencent",
+  "location": "London, UK",
+  "start": "2024-09",
+  "end": "2025-07",
+  "context": "After MSc",
+  "timelineLabel": "UE5 on Apple Vision Pro",
+  "headline": "Unreal Engine 5 rendering and UI for Apple Vision Pro. Passing ASTC textures to the native visionOS renderer cut VRAM use by 40%.",
+  "summary": "Unreal Engine 5 rendering and UI for Apple Vision Pro.",
+  "impact": [
+    { "id": "vram", "value": "40%", "label": "less VRAM by passing ASTC-compressed textures to the native visionOS renderer" },
+    { "id": "umg-input", "value": "UE5", "label": "source changes so UMG UIs work with Vision Pro eye-gaze and pinch" }
+  ],
+  "stack": ["cpp", "unreal-engine", "visionos", "realitykit", "renderdoc"],
+  "points": [
+    "Led the investigation of alpha holdout blending in UE5 on Apple Vision Pro, using RenderDoc to find mobile rendering pipeline limits for transparent elements in mixed reality.",
+    "Found that multi-pass transparency, which blends separate opaque and translucent buffers, worked on Windows and Mac but was unsupported on visionOS, iOS and Android.",
+    "Built a pipeline that passes ASTC-compressed textures from Unreal Engine to the native visionOS renderer, cutting VRAM use by 40%.",
+    "Modified Unreal Engine source so UMG designs are replicated in the native UI framework, enabling Vision Pro eye-gaze and pinch input.",
+    "Implemented face-lock behaviour for RealityKit entities using its ECS."
+  ]
+}

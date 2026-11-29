@@ -1,0 +1,13 @@
+---
+// Placeholder until the new design lands. Loading content here makes every
+// build run the content checks in src/lib/content.ts.
+import { getContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/ui/Section.astro';
+
+const { site } = await getContent();
+---
+
+<BaseLayout title={site.seo.title} description={site.seo.description} lang={site.lang}>
+  <Section theme="night" id="top" eyebrow={site.headline} title={site.name} lede={site.tagline} as="h1" />
+</BaseLayout>

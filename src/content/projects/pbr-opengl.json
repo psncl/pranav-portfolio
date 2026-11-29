@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "title": "PBR Scene in OpenGL",
+  "shortTitle": "PBR in OpenGL",
+  "status": "complete",
+  "order": 3,
+  "year": "2024",
+  "category": "Rendering",
+  "role": "Solo developer",
+  "platforms": ["windows"],
+  "tagline": "A physically based, deferred rendering pipeline written from scratch.",
+  "summary": "A 3D scene built from scratch in C++ and OpenGL with PBR materials, deferred shading, multiple light types, tone mapping and gamma correction.",
+  "overview": [
+    "A 3D scene built from scratch in C++ and OpenGL, with a physically based rendering pipeline to raise the visual quality of the scene.",
+    "After studying the GTA V rendering pipeline write-up, I moved the renderer to deferred shading. The scene is lit by directional, spot and point lights, and Reinhard tone mapping with gamma correction produces the final image."
+  ],
+  "highlights": [
+    "PBR pipeline written by hand in C++, OpenGL and GLSL",
+    "Deferred rendering, informed by a study of the GTA V rendering pipeline",
+    "Directional, spot and point lights",
+    "Reinhard tone mapping and gamma correction as post-processing",
+    "Graphics debugging with NVIDIA Nsight Graphics and RenderDoc"
+  ],
+  "tech": ["cpp", "opengl", "glsl", "pbr", "deferred-shading", "renderdoc"],
+  "image": {
+    "src": "../../assets/projects/pbr-opengl/cover.webp",
+    "alt": "A reflective blue tiled sphere lit with physically based shading above rough brown terrain"
+  },
+  "video": {
+    "src": "/video/pbr-opengl-1080.mp4",
+    "srcSmall": "/video/pbr-opengl-480.mp4",
+    "poster": "/video/pbr-opengl-poster.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": "PT12S",
+    "uploadDate": "2024-02-17",
+    "captionBand": { "edge": "top", "height": 270 },
+    "caption": "Fly-through of the PBR scene with a lit, reflective sphere over displaced terrain."
+  }
+}

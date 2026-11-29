@@ -1,0 +1,72 @@
+{
+  "$schema": "../../.astro/collections/site.schema.json",
+  "siteUrl": "https://pranavkushwaha.co.uk",
+  "lang": "en-GB",
+  "locale": "en_GB",
+  "name": "Pranav Kushwaha",
+  "shortName": "Pranav K.",
+  "initials": "PK",
+  "headline": "Game Engine & Graphics Programmer",
+  "tagline": "Rendering, GPU profiling and engine work in C++, Unreal Engine 5 and Vulkan.",
+  "location": "United Kingdom",
+  "availability": "Open to Unreal & graphics programming roles",
+  "experience": {
+    "value": "7+",
+    "label": "years in game development",
+    "breakdown": ["4+ in Unreal Engine & C++", "3 in Unity"]
+  },
+  "intro": [
+    "GPU profiling and rendering on PC, PS5, Mobile and Vision Pro.",
+    "Building a Vulkan 1.3 engine in my own time."
+  ],
+  "profile": [
+    "Rendering: from-scratch PBR and deferred renderer on PlayStation 5 and Windows, UE5 rendering source changes for Apple Vision Pro, Vulkan renderer in progress.",
+    "Engines and tooling: proprietary C++ engine built from scratch, 3D scene and ASTC texture pipelines, automated pipelines in Python, pytest and Jenkins.",
+    "GPU profiling in RenderDoc and Nsight Graphics. Shipping on Apple Vision Pro and an upcoming Samsung flagship. Co-authored patent application."
+  ],
+  "about": [
+    "I started in Unity, freelancing for clients while still at college, then moved to Unreal Engine and C++ at Pole To Win, building engine modules and mentoring engineers new to Unreal.",
+    "After an MSc in Computer Games Engineering with Distinction, I brought Unreal Engine 5 rendering to Apple Vision Pro at Tencent. I now build optimization tooling at Samsung, and spend my own time on a Vulkan engine."
+  ],
+  "stats": [
+    { "fact": "experience" },
+    { "role": "tencent-vision-pro", "metric": "vram", "label": "less VRAM on Apple Vision Pro" },
+    { "caseStudy": "apk-1gb-to-45mb", "label": "smaller Android APK, 1 GB to 45 MB" },
+    { "role": "samsung-optimization", "metric": "ipc-bandwidth", "label": "less inter-process bandwidth" },
+    { "project": "project-t", "metric": "draw-calls", "label": "fewer draw calls on PS5" }
+  ],
+  "sections": {
+    "projects": { "eyebrow": "Projects", "title": "Engines and renderers I build", "lede": "C++ on Vulkan, OpenGL and the PS5 graphics API. Some began as MSc coursework." },
+    "work": { "eyebrow": "Experience", "lede": "The code is under NDA, so these are the measured outcomes." },
+    "about": { "eyebrow": "About", "title": "From Unity freelancing to Samsung, Tencent and my own Vulkan engine" },
+    "testimonials": { "eyebrow": "Recommendation", "title": "What my manager said" }
+  },
+  "email": "pranavkushwaha18@gmail.com",
+  "phone": "+44 7767437160",
+  "showPhone": false,
+  "contact": {
+    "heading": "Get in touch",
+    "text": "I'm open to Unreal & graphics programming roles. Email is the fastest way to reach me."
+  },
+  "socials": [
+    { "label": "GitHub", "icon": "github", "url": "https://github.com/TheBossBaby", "handle": "TheBossBaby" },
+    { "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/pranav-kushwaha/", "handle": "pranav-kushwaha" },
+    { "label": "Upwork", "icon": "upwork", "url": "https://www.upwork.com/freelancers/~01ac99b66033e70d57", "handle": "Freelance profile" },
+    { "label": "Instagram", "icon": "instagram", "url": "https://www.instagram.com/d2d_unity/", "handle": "d2d_unity" }
+  ],
+  "portrait": {
+    "src": "../assets/profile/pranav.webp",
+    "alt": "Pranav Kushwaha in glasses and a blue T-shirt, smiling in a narrow shopping lane"
+  },
+  "seo": {
+    "title": "Pranav Kushwaha | Game Engine & Graphics Programmer (C++, Unreal, Vulkan)",
+    "description": "Game engine and graphics programmer: 7+ years in game development, 4+ in Unreal Engine and C++. Samsung, Tencent, PS5 rendering and a Vulkan 1.3 engine.",
+    "ogImage": "/og-card.jpg",
+    "ogImageAlt": "Pranav Kushwaha, Game Engine & Graphics Programmer: Samsung, Tencent, Pole To Win. C++, Unreal Engine 5, Vulkan.",
+    "knowsAbout": ["Game engine programming", "Graphics programming", "Real-time rendering", "Vulkan", "OpenGL", "GLSL", "PlayStation 5", "Physically based rendering", "Deferred rendering", "GPU profiling", "C++", "Unreal Engine", "Unity", "Apple Vision Pro"]
+  },
+  "analytics": {
+    "gaMeasurementId": "G-TBW6X3PJDS",
+    "bannerText": "I use Google Analytics to see which projects people look at. It only sets cookies if you accept. No ads and no cross-site tracking."
+  }
+}

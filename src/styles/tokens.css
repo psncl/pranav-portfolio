@@ -1,0 +1,145 @@
+/* Pranav Kushwaha design system: tokens.
+   Source of truth: the "Pranav Kushwaha" design system artifact
+   (https://claude.ai/artifact/Xdb5WxEi6Vr2aUZfv7XLe7). Keep names and values in step with it.
+
+   Colour switches by scope. `night` is the default on :root; any element with
+   data-theme="night" or data-theme="day" redefines the colour tokens for
+   everything inside it. Sections set the attribute; components never do. */
+
+:root,
+[data-theme='night'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0a0b10; /* Section background. */
+  --surface-card: #171b26; /* Card fill: a tint, never a border. */
+  --surface-spotlight: #22170e; /* The one Spotlight panel per page. */
+  --line: #2c3242; /* Decorative hairlines only. */
+  --line-strong: #6b7489; /* Borders that carry meaning (3:1+). */
+
+  /* Text */
+  --ink: #eceef4; /* Headings and body. */
+  --ink-muted: #a4abbd; /* Ledes, descriptions, labels. */
+  --accent: #ff8a3d; /* Photon-ring orange from the hero shader. */
+
+  /* Actions */
+  --action: #ff8a3d; /* Primary Button fill. */
+  --action-hover: #ffa769;
+  --on-action: #1b0e04; /* Text on action; never literal white. */
+
+  /* Status (always paired with a word) */
+  --status-wip: #7cc4ff;
+  --status-wip-soft: #0e2131;
+  --status-done: #5fe0a0;
+  --status-done-soft: #0f2a1e;
+}
+
+[data-theme='day'] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface-card: #f1f4f8;
+  --surface-spotlight: #fff0e3;
+  --line: #dde1e8;
+  --line-strong: #828796;
+
+  --ink: #1d1f26;
+  --ink-muted: #575c6b;
+  --accent: #b6480b; /* Darkened so it holds 4.8:1 on white and the tints. */
+
+  --action: #1d1f26; /* Near-black buttons in day sections. */
+  --action-hover: #3a3e4a;
+  --on-action: #ffffff;
+
+  --status-wip: #175d99;
+  --status-wip-soft: #e5eef8;
+  --status-done: #0d6e49;
+  --status-done-soft: #e3f3ea;
+}
+
+:root {
+  /* Focus: the same in both sections. Yellow fill, dark text, 4px dark bar beneath. */
+  --focus: #ffdc73;
+  --on-focus: #0b0c0c;
+
+  /* Type families. --font-inter and --font-jetbrains-mono come from the
+     Fonts API (astro.config.mjs) and already carry fallback stacks. */
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  /* Spacing */
+  --space-1: 4px; /* Tag to adjacent text. */
+  --space-2: 8px; /* Button label to arrow; eyebrow to title. */
+  --space-3: 12px; /* Stat figure to label. */
+  --space-4: 16px; /* Phone gutter; stacked text in a card. */
+  --space-6: 24px; /* Tablet gutter; Spotlight thumbnail to text. */
+  --space-8: 32px; /* Grid gaps; desktop gutter; Spotlight padding. */
+  --space-10: 40px; /* Card padding; section header to content. */
+  --space-15: 60px; /* Between blocks inside one section. */
+  --section-pad-sm: 64px; /* Section padding on phones. */
+  --section-pad: 112px; /* Section padding from 768px up. */
+
+  /* Radius */
+  --radius-sm: 4px; /* Tags. */
+  --radius-md: 12px; /* Media inside cards; Spotlight thumbnail. */
+  --radius-button: 20px; /* Buttons. */
+  --radius-lg: 30px; /* Card and Spotlight panels. Sections stay square. */
+
+  /* Layout */
+  --container: 1180px;
+  --measure: 68ch;
+  --header-height: 72px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 160ms;
+}
+
+/* ---------- Type styles (desktop sizes; phone sizes below) ---------- */
+
+.display {
+  font: 500 72px/72px var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.heading-xl {
+  font: 400 48px/53px var(--font-sans);
+  letter-spacing: -0.025em;
+}
+.heading-l {
+  font: 400 32px/38px var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.heading-m {
+  font: 500 24px/30px var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.lead {
+  font: 400 22px/31px var(--font-sans);
+}
+.body {
+  font: 400 18px/28px var(--font-sans);
+}
+.small {
+  font: 400 15px/22px var(--font-sans);
+}
+.eyebrow {
+  font: 600 13px/16px var(--font-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.metric {
+  font: 400 56px/56px var(--font-sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.code {
+  font: 500 15px/22px var(--font-mono);
+}
+
+@media (max-width: 767.98px) {
+  .display { font-size: 44px; line-height: 46px; }
+  .heading-xl { font-size: 34px; line-height: 40px; }
+  .heading-l { font-size: 26px; line-height: 32px; }
+  .lead { font-size: 19px; line-height: 28px; }
+  .metric { font-size: 40px; line-height: 44px; }
+}

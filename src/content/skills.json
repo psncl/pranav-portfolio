@@ -1,0 +1,50 @@
+[
+  { "id": "cpp", "name": "C++", "group": "languages", "core": true },
+  { "id": "csharp", "name": "C#", "group": "languages" },
+  { "id": "lua", "name": "Lua", "group": "languages" },
+  { "id": "python", "name": "Python", "group": "languages" },
+
+  { "id": "vulkan", "name": "Vulkan", "group": "graphics", "core": true },
+  { "id": "opengl", "name": "OpenGL", "group": "graphics", "core": true },
+  { "id": "glsl", "name": "GLSL", "group": "graphics", "core": true },
+  { "id": "ps5-graphics-api", "name": "PlayStation 5 API (AGC, PSSL)", "group": "graphics", "core": true },
+  { "id": "pbr", "name": "PBR", "group": "graphics" },
+  { "id": "deferred-shading", "name": "Deferred shading", "group": "graphics" },
+
+  { "id": "unreal-engine", "name": "Unreal Engine", "group": "engines", "core": true },
+  { "id": "unity", "name": "Unity", "group": "engines", "core": true },
+  { "id": "custom-engines", "name": "Custom C++ engines", "group": "engines" },
+
+  { "id": "rendering-pipelines", "name": "Rendering pipelines", "group": "engine-systems" },
+  { "id": "cross-platform-architecture", "name": "Cross-platform architecture", "group": "engine-systems" },
+  { "id": "ecs", "name": "ECS", "group": "engine-systems", "core": true },
+  { "id": "multithreading", "name": "Multithreading", "group": "engine-systems", "core": true },
+  { "id": "gpu-memory-profiling", "name": "GPU & memory profiling", "group": "engine-systems" },
+
+  { "id": "renderdoc", "name": "RenderDoc", "group": "tools", "core": true },
+  { "id": "nsight-graphics", "name": "Nsight Graphics", "group": "tools", "core": true },
+  { "id": "razor-gpu", "name": "Razor GPU", "group": "tools" },
+  { "id": "git", "name": "Git", "group": "tools" },
+  { "id": "perforce", "name": "Perforce", "group": "tools" },
+  { "id": "jenkins", "name": "Jenkins", "group": "tools" },
+  { "id": "pytest", "name": "pytest", "group": "tools" },
+
+  { "id": "windows", "name": "Windows", "group": "platforms" },
+  { "id": "playstation-5", "name": "PlayStation 5", "group": "platforms" },
+  { "id": "android", "name": "Android", "group": "platforms" },
+  { "id": "ios", "name": "iOS", "group": "platforms" },
+  { "id": "apple-vision-pro", "name": "Apple Vision Pro", "group": "platforms" },
+
+  { "id": "gpu-instancing", "name": "GPU instancing", "group": "techniques" },
+  { "id": "pak-files", "name": "PAK files", "group": "techniques" },
+  { "id": "soft-references", "name": "Soft references", "group": "techniques" },
+  { "id": "async-loading", "name": "Async loading", "group": "techniques" },
+  { "id": "cmake", "name": "CMake", "group": "techniques" },
+  { "id": "glm", "name": "GLM", "group": "techniques" },
+  { "id": "entt", "name": "EnTT", "group": "techniques" },
+  { "id": "glfw", "name": "GLFW", "group": "techniques" },
+  { "id": "assimp", "name": "Assimp", "group": "techniques" },
+  { "id": "spdlog", "name": "spdlog", "group": "techniques" },
+  { "id": "visionos", "name": "visionOS", "group": "techniques" },
+  { "id": "realitykit", "name": "RealityKit", "group": "techniques" }
+]

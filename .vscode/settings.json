@@ -1,0 +1,9 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["/src/content/organizations.json"], "url": "./.astro/collections/organizations.schema.json" },
+    { "fileMatch": ["/src/content/skills.json"], "url": "./.astro/collections/skills.schema.json" },
+    { "fileMatch": ["/src/content/education.json"], "url": "./.astro/collections/education.schema.json" },
+    { "fileMatch": ["/src/content/achievements.json"], "url": "./.astro/collections/achievements.schema.json" },
+    { "fileMatch": ["/src/content/testimonials.json"], "url": "./.astro/collections/testimonials.schema.json" }
+  ]
+}

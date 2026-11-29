@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../.astro/collections/roles.schema.json",
+  "title": "Freelance Game Developer (Unity)",
+  "organization": "upwork",
+  "location": "Bhopal, India",
+  "start": "2018-12",
+  "end": "2021-02",
+  "timelineLabel": "Unity games for clients",
+  "headline": "Unity games for international clients, with gameplay mechanics and third-party SDK integrations.",
+  "summary": "Unity games for international clients.",
+  "stack": ["unity", "csharp"],
+  "points": [
+    "Developed multiple Unity games, implementing gameplay mechanics and third-party SDK integrations."
+  ]
+}

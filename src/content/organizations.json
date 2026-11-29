@@ -1,0 +1,9 @@
+[
+  { "id": "samsung", "name": "Samsung Electronics", "shortName": "Samsung", "kind": "company" },
+  { "id": "tencent", "name": "Tencent", "kind": "company" },
+  { "id": "pole-to-win", "name": "Pole To Win", "kind": "company" },
+  { "id": "upwork", "name": "Upwork", "shortName": "Freelance", "kind": "platform" },
+  { "id": "newcastle-university", "name": "Newcastle University", "kind": "school", "location": "UK" },
+  { "id": "sirt-bhopal", "name": "Sagar Institute of Research & Technology", "shortName": "SIRT", "kind": "school", "location": "Bhopal, India" },
+  { "id": "1518-studios", "name": "1518 Studios, Inc", "shortName": "1518 Studios", "kind": "company" }
+]

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../.astro/collections/projects.schema.json",
+  "title": "Project T",
+  "status": "complete",
+  "order": 2,
+  "year": "2024",
+  "category": "Cross-platform renderer",
+  "role": "Solo developer",
+  "platforms": ["playstation-5", "windows"],
+  "tagline": "A top-down game with its own rendering pipeline for PlayStation 5 and Windows.",
+  "summary": "One C++ codebase rendering through OpenGL and GLSL on Windows and the PS5 API (AGC, PSSL) on console, with deferred PBR lighting and GPU instancing.",
+  "metrics": [
+    { "id": "draw-calls", "value": "42%", "label": "fewer draw calls (550 to 315)" },
+    { "id": "point-lights", "value": "64", "label": "GPU-instanced point lights" },
+    { "id": "platforms", "value": "2", "label": "platforms: PS5 and Windows" }
+  ],
+  "overview": [
+    "A top-down arena game built from scratch with no third-party engine. I engineered its rendering pipeline for both PlayStation 5 and Windows: OpenGL and GLSL on PC, and the PS5 rendering API (AGC) with PSSL shaders on console, behind one C++ codebase.",
+    "The game runs a timed arena level with collectibles, obstacles and a live frame-time overlay."
+  ],
+  "highlights": [
+    "Cross-platform rendering pipeline for PlayStation 5 (AGC, PSSL) and Windows (OpenGL, GLSL)",
+    "Deferred lighting added to the existing PBR system, with 64 GPU-instanced point lights and 1 directional light",
+    "Instanced repeated objects such as walls and bounce pads, cutting draw calls by 42% (550 to 315)",
+    "Graphics debugging with NVIDIA Nsight Graphics and Razor GPU"
+  ],
+  "tech": ["cpp", "opengl", "glsl", "ps5-graphics-api", "nsight-graphics", "razor-gpu"],
+  "image": {
+    "src": "../../assets/projects/project-t/cover.webp",
+    "alt": "Top-down view of a sandy arena with green blocks, red collectibles and a timer reading 182 seconds"
+  },
+  "video": {
+    "src": "/video/project-t-1080.mp4",
+    "srcSmall": "/video/project-t-480.mp4",
+    "poster": "/video/project-t-poster.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": "PT11S",
+    "uploadDate": "2024-02-24",
+    "caption": "Gameplay capture of the arena level running at about 120 FPS."
+  }
+}

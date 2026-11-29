@@ -1,0 +1,13 @@
+---
+// Grid for Cards: two or three per row, wraps to one column on phones.
+---
+
+<div class="pk-cards"><slot /></div>
+
+<style>
+  .pk-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-8);
+  }
+</style>

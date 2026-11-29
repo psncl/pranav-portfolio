@@ -1,0 +1,5 @@
+[
+  { "id": "samsung-patent", "title": "Patent application co-author", "detail": "Rendering performance optimization.", "kind": "professional", "organization": "samsung", "role": "samsung-optimization" },
+  { "id": "smart-india-hackathon-2020", "title": "1st place, Smart India Hackathon 2020", "detail": "Led the winning team.", "kind": "personal" },
+  { "id": "decentraland-game-jam-2", "title": "10th worldwide, Decentraland Game Jam 2.0", "detail": "Global ranking across all entries.", "kind": "personal" }
+]

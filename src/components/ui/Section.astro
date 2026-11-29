@@ -1,0 +1,101 @@
+---
+// A full-width, square-edged band that sets the colour of everything inside it.
+// The first section on a page is `night` (it holds the WebGL hero); then alternate.
+import type { HTMLAttributes } from 'astro/types';
+
+export type SectionTheme = 'night' | 'day';
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  theme: SectionTheme;
+  eyebrow?: string;
+  title?: string;
+  lede?: string;
+  /** Heading level for the title. Defaults to h2. */
+  as?: 'h1' | 'h2';
+}
+
+const { theme, eyebrow, title, lede, as: Heading = 'h2', class: className, ...attrs } = Astro.props;
+const headingId = attrs.id && title ? `${attrs.id}-title` : undefined;
+const hasHead = Boolean(eyebrow || title || lede);
+---
+
+<section
+  class:list={['pk-section', className]}
+  data-theme={theme}
+  aria-labelledby={headingId}
+  {...attrs}
+>
+  <div class="pk-section__inner">
+    {
+      hasHead && (
+        <div class="pk-section-head">
+          {eyebrow && <p class="pk-eyebrow">{eyebrow}</p>}
+          {title && <Heading id={headingId}>{title}</Heading>}
+          {lede && <p class="pk-lede">{lede}</p>}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style>
+  .pk-section {
+    background: var(--bg);
+    color: var(--ink);
+    padding-block: var(--section-pad-sm);
+  }
+  .pk-section__inner {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: var(--space-10);
+  }
+  .pk-section-head {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+  .pk-eyebrow {
+    font: 600 13px/16px var(--font-sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .pk-section-head :is(h1, h2) {
+    font: 400 34px/40px var(--font-sans);
+    letter-spacing: -0.025em;
+  }
+  .pk-lede {
+    margin-top: var(--space-2);
+    font: 400 19px/28px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  @media (min-width: 640px) {
+    .pk-section__inner {
+      padding-left: max(var(--space-6), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+    }
+  }
+  @media (min-width: 768px) {
+    .pk-section {
+      padding-block: var(--section-pad);
+    }
+    .pk-section-head :is(h1, h2) {
+      font-size: 48px;
+      line-height: 53px;
+    }
+    .pk-lede {
+      font-size: 22px;
+      line-height: 31px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pk-section__inner {
+      padding-left: max(var(--space-8), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--space-8), env(safe-area-inset-right, 0px));
+    }
+  }
+</style>

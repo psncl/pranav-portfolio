@@ -1,0 +1,11 @@
+---
+// The only icon in the system: 20px, 2px round stroke, currentColor.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['pk-arrow', className]} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+  <path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
