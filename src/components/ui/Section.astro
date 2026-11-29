@@ -1,10 +1,11 @@
 ---
 // A full-width, square-edged band that sets the colour of everything inside it.
 // The first section on a page is `night` (it holds the WebGL hero); then alternate.
+// `band` is for slim strips between sections and sits outside the alternation.
 // The "background" slot sits behind the content and fills the band (used by HeroSketch).
 import type { HTMLAttributes } from 'astro/types';
 
-export type SectionTheme = 'night' | 'day';
+export type SectionTheme = 'night' | 'day' | 'band';
 
 interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   theme: SectionTheme;

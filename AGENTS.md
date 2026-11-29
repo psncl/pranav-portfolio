@@ -21,7 +21,7 @@ The design system is the "Pranav Kushwaha" design system artifact (https://claud
 - `src/components/ui/`: Section, Button, Card + CardGrid, Spotlight, Tag + StatusTag, Stat + StatGrid, ArrowIcon. Each holds its own scoped styles.
 - Fonts (Inter, JetBrains Mono) are self-hosted by the Fonts API in `astro.config.mjs`.
 
-Page rules: build pages from `<Section theme="night|day">`. The first section is `night` (it holds the WebGL hero), then alternate strictly. Colours switch by the `data-theme` scope, so components never take a colour prop. If a token changes, update the artifact and `tokens.css` together.
+Page rules: build pages from `<Section theme="night|day">`. The first section is `night` (it holds the WebGL hero), then alternate strictly. `band` (slate blue) is only for slim strips between sections, such as "Shipped at". Colours switch by the `data-theme` scope, so components never take a colour prop. If a token changes, update the artifact and `tokens.css` together.
 
 ## Documentation
 

@@ -3,7 +3,7 @@
    (https://claude.ai/artifact/Xdb5WxEi6Vr2aUZfv7XLe7). Keep names and values in step with it.
 
    Colour switches by scope. `night` is the default on :root; any element with
-   data-theme="night" or data-theme="day" redefines the colour tokens for
+   data-theme="night", "day" or "band" redefines the colour tokens for
    everything inside it. Sections set the attribute; components never do. */
 
 :root,
@@ -57,8 +57,33 @@
   --status-done-soft: #e3f3ea;
 }
 
+/* Band: slim strips between sections (e.g. "Shipped at" under the hero). The
+   one exception to night/day alternation. Slate blue from the shader's sky. */
+[data-theme='band'] {
+  color-scheme: dark;
+
+  --bg: #22394b;
+  --surface-card: #2b4458;
+  --surface-spotlight: #3a2f2a;
+  --line: #3a5266;
+  --line-strong: #8197aa;
+
+  --ink: #f2f4f8;
+  --ink-muted: #bccad6; /* 6:1 or more on bg and the tints. */
+  --accent: #ffa769; /* Lighter orange: 5.3:1 or more on bg and the tints. */
+
+  --action: #ffa769;
+  --action-hover: #ffc093;
+  --on-action: #1b0e04;
+
+  --status-wip: #a9d8ff;
+  --status-wip-soft: #1a3044;
+  --status-done: #86eab8;
+  --status-done-soft: #1b3b37;
+}
+
 :root {
-  /* Focus: the same in both sections. Yellow fill, dark text, 4px dark bar beneath. */
+  /* Focus: the same in every section. Yellow fill, dark text, 4px dark bar beneath. */
   --focus: #ffdc73;
   --on-focus: #0b0c0c;
 
