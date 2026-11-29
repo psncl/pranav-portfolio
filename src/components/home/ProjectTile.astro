@@ -1,6 +1,7 @@
 ---
-// A project in the home-page grid: a muted clip (or the cover image), status or
-// category, the linked title and the tagline. The whole tile is the link.
+// A project in the home-page grid: a muted clip (or the cover image), the linked
+// title and the tagline, then a band strip along the bottom with the status or
+// category and the platforms. The whole tile is the link.
 // Clips play only while on screen and stay on their poster under reduced motion.
 import { Image } from 'astro:assets';
 import StatusTag from '../ui/StatusTag.astro';
@@ -37,14 +38,14 @@ const cropStyle = v && (cropTop || cropBottom)
     }
   </div>
   <div class="tile__body">
-    <div class="tile__tags">
-      {p.status === 'wip' ? <StatusTag status="wip" /> : <Tag>{p.category}</Tag>}
-      {p.platforms.map((pl) => <Tag>{pl.name}</Tag>)}
-    </div>
     <Heading class="tile__title">
       <a class="tile__link" href={p.href}>{p.name}</a>
     </Heading>
     <p class="tile__tagline">{p.tagline}</p>
+  </div>
+  <div class="tile__tags" data-theme="band">
+    {p.status === 'wip' ? <StatusTag status="wip" /> : <Tag>{p.category}</Tag>}
+    {p.platforms.map((pl) => <Tag>{pl.name}</Tag>)}
   </div>
 </article>
 
@@ -67,10 +68,15 @@ const cropStyle = v && (cropTop || cropBottom)
 </script>
 
 <style>
+  /* Three rows: clip, text, tag band. Inside a grid that gives each card three
+     tracks (see Projects.astro), the rows are shared across the row of cards, so
+     text and bands line up even when one card's tags wrap. Elsewhere they're auto. */
   .tile {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
     min-width: 0;
     overflow: hidden;
     border-radius: var(--radius-lg);
@@ -98,13 +104,19 @@ const cropStyle = v && (cropTop || cropBottom)
   }
   .tile__body {
     display: grid;
+    align-content: start;
     gap: var(--space-3);
     padding: var(--space-6);
   }
+  /* Band strip: the same slate blue as "Shipped at" (data-theme="band"). */
   .tile__tags {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start; /* tags keep their size when the shared row is taller */
     gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    background: var(--bg);
   }
   .tile__title {
     font: 400 26px/32px var(--font-sans);

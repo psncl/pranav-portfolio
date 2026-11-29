@@ -56,8 +56,13 @@ const featuredMeta = featured
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: var(--space-8);
   }
+  /* Each card spans three row tracks (clip, text, tag band) and passes them down
+     with subgrid, so the parts of cards in one row line up. */
   .project-grid > li {
     display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     min-width: 0;
   }
 </style>
