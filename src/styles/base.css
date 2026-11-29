@@ -85,6 +85,12 @@ samp {
   box-shadow: 0 0 0 6px var(--on-focus);
 }
 
+/* <main> takes focus from the skip link; it needs no visible ring. */
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

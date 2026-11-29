@@ -1,0 +1,89 @@
+---
+// Site footer. Night-coloured: on the home page it continues the contact section's band.
+import Icon from '../ui/Icon.astro';
+import type { Site } from '../../lib/content';
+
+interface Props {
+  site: Site;
+}
+
+const { site } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-theme="night">
+  <div class="site-footer__inner">
+    <p class="site-footer__copy">© {year} {site.name}. {site.headline}, {site.location}.</p>
+    <ul class="site-footer__socials" aria-label="Social profiles">
+      {
+        site.socials.map((s) => (
+          <li>
+            <a href={s.url} rel="me noopener" target="_blank" aria-label={s.label}>
+              <Icon name={s.icon ?? 'web'} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="pk-link site-footer__top" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+  }
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-block: var(--space-8);
+    padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  }
+  .site-footer__copy {
+    flex: 1 1 320px;
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  .site-footer__socials {
+    list-style: none;
+    display: flex;
+    gap: var(--space-1);
+  }
+  .site-footer__socials a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-muted);
+  }
+  .site-footer__socials a:hover {
+    color: var(--accent);
+  }
+  .site-footer__socials a:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    box-shadow: 0 4px 0 var(--on-focus);
+  }
+  .site-footer__top {
+    font: 400 15px/22px var(--font-sans);
+  }
+  @media (min-width: 640px) {
+    .site-footer__inner {
+      padding-left: max(var(--space-6), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+    }
+  }
+  @media (min-width: 1024px) {
+    .site-footer__inner {
+      padding-left: max(var(--space-8), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--space-8), env(safe-area-inset-right, 0px));
+    }
+  }
+</style>
