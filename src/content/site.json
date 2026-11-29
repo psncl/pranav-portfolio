@@ -38,7 +38,7 @@
   "sections": {
     "projects": { "eyebrow": "Projects", "title": "Engines and renderers I build", "lede": "C++ on Vulkan, OpenGL and the PS5 graphics API. Some began as MSc coursework." },
     "work": { "eyebrow": "Experience", "lede": "The code is under NDA, so these are the measured outcomes." },
-    "about": { "eyebrow": "About", "title": "From Unity freelancing to Samsung, Tencent and my own Vulkan engine" },
+    "about": { "eyebrow": "About" },
     "testimonials": { "eyebrow": "Recommendation", "title": "What my manager said" }
   },
   "email": "pranavkushwaha18@gmail.com",

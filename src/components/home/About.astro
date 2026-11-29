@@ -29,8 +29,17 @@ const awards = achievements.filter((a) => a.kind === 'personal');
 
     <div class="about__body">
       <div class="about__head">
-        <p class="eyebrow about__eyebrow">{copy.eyebrow}</p>
-        {copy.title && <h2 id="about-title" class="about__title">{copy.title}</h2>}
+        {
+          copy.title ? (
+            <>
+              <p class="eyebrow about__eyebrow">{copy.eyebrow}</p>
+              <h2 id="about-title" class="about__title">{copy.title}</h2>
+            </>
+          ) : (
+            /* No title in site.json: the eyebrow is the section's heading. */
+            <h2 id="about-title" class="eyebrow about__eyebrow">{copy.eyebrow}</h2>
+          )
+        }
       </div>
       <div class="about__prose">
         {site.about.map((para) => <p>{para}</p>)}
