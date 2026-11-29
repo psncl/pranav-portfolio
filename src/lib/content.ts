@@ -28,8 +28,10 @@ export type Metric = { id: string; value: string; label: string };
 
 export type Education = Omit<Data<'education'>, 'organization'> & {
   organization: Organization;
-  /** "MSc in Computer Games Engineering, Distinction" */
+  /** "MSc Computer Games Engineering, Distinction"; "Bachelor of Engineering, Computer Engineering" */
   course: string;
+  /** "Newcastle University, UK" (the school's name and location) */
+  institution: string;
   /** "2023 – 2024" */
   period: string;
 };
@@ -141,6 +143,16 @@ const GROUP_LABELS: Record<(typeof SKILL_GROUPS)[number], string> = {
 // Loading
 // ---------------------------------------------------------------------------
 
+/**
+ * The course as the old site wrote it: an abbreviated degree runs into the field
+ * ("MSc Computer Games Engineering"), a spelled-out one takes a comma
+ * ("Bachelor of Engineering, Computer Engineering"); the grade follows a comma.
+ */
+function courseLine(degree: string, field: string, grade?: string): string {
+  const joiner = degree.includes(' ') ? ', ' : ' ';
+  return `${degree}${joiner}${field}${grade ? `, ${grade}` : ''}`;
+}
+
 let cached: Promise<Content> | undefined;
 
 /** Loads, resolves and validates all content. Cached for the whole build. */
@@ -205,7 +217,8 @@ async function build(): Promise<Content> {
     educationById.set(id, {
       ...data,
       organization: org(data.organization, where),
-      course: `${data.degree} in ${data.field}${data.grade ? `, ${data.grade}` : ''}`,
+      course: courseLine(data.degree, data.field, data.grade),
+      institution: [org(data.organization, where).name, org(data.organization, where).location].filter(Boolean).join(', '),
       period: formatPeriod(data.start, data.end),
     });
   }
