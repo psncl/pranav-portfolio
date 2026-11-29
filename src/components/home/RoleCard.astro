@@ -1,6 +1,7 @@
 ---
 // A job with measured outcomes. Client code is under NDA, so the card lists
-// outcomes, value first, and links to the case study when there is one.
+// outcomes, value first, then the role's achievements (e.g. the Samsung patent
+// application, from achievements.json), and links to the case study when there is one.
 import Tag from '../ui/Tag.astro';
 import type { Role } from '../../lib/content';
 
@@ -33,6 +34,14 @@ const { role } = Astro.props;
       role.impact.map((m) => (
         <li>
           <strong class="role__value">{m.value}</strong> {m.label}
+        </li>
+      ))
+    }
+    {
+      role.achievements.map((a) => (
+        <li class="role__achievement">
+          <strong class="role__value">{a.title}</strong>
+          {a.detail && <span>{a.detail}</span>}
         </li>
       ))
     }
@@ -109,6 +118,10 @@ const { role } = Astro.props;
   .role__value {
     font-weight: 500;
     color: var(--ink);
+  }
+  .role__achievement {
+    display: grid;
+    gap: 2px;
   }
   .role__case {
     display: grid;
