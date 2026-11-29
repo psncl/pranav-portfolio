@@ -1,0 +1,40 @@
+---
+// The 404 page: one night section, then the night footer (its hairline divides them).
+// Copy: site.json → sections.notFound.
+import { getContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/ui/Section.astro';
+import Button from '../components/ui/Button.astro';
+
+const { site } = await getContent();
+const copy = site.sections.notFound;
+---
+
+<BaseLayout title={`Page not found | ${site.name}`} description="This page does not exist.">
+  <meta slot="head" name="robots" content="noindex" />
+  <Section theme="night" id="not-found" class="not-found" as="h1" eyebrow={copy.eyebrow} title={copy.title} lede={copy.lede}>
+    <div class="not-found__actions">
+      <Button href="/">Back to home</Button>
+      <Button href="/#projects" variant="secondary">See my work</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  /* Fills the screen below the header, so the footer doesn't ride up a short page. */
+  .not-found {
+    min-height: calc(100svh - var(--header-height));
+    display: grid;
+    align-content: center;
+  }
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  @media (max-width: 479.98px) {
+    .not-found__actions :global(.pk-button) {
+      flex: 1 1 100%;
+    }
+  }
+</style>

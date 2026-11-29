@@ -285,6 +285,8 @@ const site = defineCollection({
         work: section,
         about: section,
         testimonials: section,
+        /** The 404 page. */
+        notFound: section,
       }),
       email: z.email(),
       phone: z.string().optional(),

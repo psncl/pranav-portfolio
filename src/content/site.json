@@ -39,7 +39,8 @@
     "projects": { "eyebrow": "Projects", "title": "Engines and renderers I build", "lede": "C++ on Vulkan, OpenGL and the PS5 graphics API. Some began as MSc coursework." },
     "work": { "eyebrow": "Experience", "lede": "The code is under NDA, so these are the measured outcomes." },
     "about": { "eyebrow": "About" },
-    "testimonials": { "eyebrow": "Recommendation", "title": "What my manager said" }
+    "testimonials": { "eyebrow": "Recommendation", "title": "What my manager said" },
+    "notFound": { "eyebrow": "404", "title": "This frame was never rendered.", "lede": "The page you were looking for doesn't exist or has moved." }
   },
   "email": "pranavkushwaha18@gmail.com",
   "phone": "+44 7767437160",
