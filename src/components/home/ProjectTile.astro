@@ -81,7 +81,7 @@ const cropStyle = v && (cropTop || cropBottom)
   }
 
   /* The clip and the text share one grid cell: the clip fills it, the text sits
-     at the bottom. The spacer keeps the visual at least 4:3; longer text makes it
+     at the bottom. The spacer keeps the visual at least 4:3 (4:5 when cards sit side by side); longer text makes it
      taller instead of being cut off. The text block isn't positioned, so the
      link's hit area (positioned on .tile) still covers the whole card.
      Always night colours: the text sits on footage. */
@@ -96,6 +96,13 @@ const cropStyle = v && (cropTop || cropBottom)
     content: '';
     grid-area: 1 / 1;
     aspect-ratio: 4 / 3;
+  }
+  /* Side-by-side cards are narrow, so their text wraps more: make them taller
+     so the footage still shows clearly above the text. */
+  @media (min-width: 700px) {
+    .tile__visual::before {
+      aspect-ratio: 4 / 5;
+    }
   }
   .tile__media {
     grid-area: 1 / 1;
