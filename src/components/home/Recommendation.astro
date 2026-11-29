@@ -22,7 +22,8 @@ const initials = t.author.name
     {title && <h3 class="rec__title">{title}</h3>}
   </div>
   <blockquote class="rec__quote">
-    <p class="rec__pull">“{t.pull}”</p>
+    <span class="rec__mark" aria-hidden="true">“</span>
+    <p class="rec__pull">{t.pull}”</p>
     <details class="rec__full">
       <summary>Read the full recommendation</summary>
       <div class="rec__full-text">
@@ -71,11 +72,24 @@ const initials = t.author.name
     font: 400 26px/32px var(--font-sans);
     letter-spacing: -0.015em;
   }
+  /* The big opening quote mark sits in its own column, left of the text. */
   .rec__quote {
     margin: 0;
     display: grid;
-    gap: var(--space-4);
-    max-width: 62ch;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: var(--space-4);
+    max-width: 68ch;
+  }
+  .rec__quote > :not(.rec__mark) {
+    grid-column: 2;
+  }
+  .rec__mark {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    font: 500 72px/0.8 var(--font-sans);
+    color: var(--accent);
+    user-select: none;
   }
   .rec__pull {
     font: 400 22px/31px var(--font-sans);
@@ -144,6 +158,12 @@ const initials = t.author.name
     .rec__pull {
       font-size: 26px;
       line-height: 36px;
+    }
+    .rec__quote {
+      column-gap: var(--space-6);
+    }
+    .rec__mark {
+      font-size: 120px;
     }
   }
 </style>
