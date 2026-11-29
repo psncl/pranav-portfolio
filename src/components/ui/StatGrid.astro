@@ -1,5 +1,5 @@
 ---
-// Row of Stats: three to five, wrapping on phones.
+// Row of Stats: three to five, wrapping to two columns on phones.
 ---
 
 <dl class="pk-stats"><slot /></dl>
@@ -7,7 +7,7 @@
 <style>
   .pk-stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
     gap: var(--space-8);
     margin: 0;
   }

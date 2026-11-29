@@ -1,0 +1,35 @@
+---
+// Headline numbers from site.json → stats, each with where it happened. A day section.
+import Section from '../ui/Section.astro';
+import StatGrid from '../ui/StatGrid.astro';
+import Stat from '../ui/Stat.astro';
+import type { Stat as StatData } from '../../lib/content';
+
+interface Props {
+  stats: StatData[];
+}
+
+const { stats } = Astro.props;
+
+// "40%" -> ["40", "%"]; "7+" -> ["7", "+"]; "1 GB" -> ["1", " GB"]. Text values stay whole.
+const split = (value: string): [string, string | undefined] => {
+  const m = /^([\d.,]+)(.*)$/.exec(value);
+  return m ? [m[1], m[2] || undefined] : [value, undefined];
+};
+---
+
+{
+  stats.length > 0 && (
+    <Section theme="day" id="highlights" class="highlights" aria-labelledby="highlights-title">
+      <h2 id="highlights-title" class="sr-only">
+        Highlights
+      </h2>
+      <StatGrid>
+        {stats.map((s) => {
+          const [value, unit] = split(s.value);
+          return <Stat value={value} unit={unit} label={s.label} context={s.context} href={s.href} />;
+        })}
+      </StatGrid>
+    </Section>
+  )
+}
