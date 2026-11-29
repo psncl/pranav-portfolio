@@ -1,16 +1,13 @@
 ---
-// Placeholder until the new design lands. Loading content here makes every
-// build run the content checks in src/lib/content.ts.
+// Home page. Sections alternate night and day, starting with the night hero.
 import { getContent } from '../lib/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/ui/Section.astro';
-import HeroSketch from '../components/home/HeroSketch.astro';
+import Hero from '../components/home/Hero.astro';
 
-const { site } = await getContent();
+const content = await getContent();
+const { site } = content;
 ---
 
 <BaseLayout title={site.seo.title} description={site.seo.description}>
-  <Section theme="night" id="intro" eyebrow={site.headline} title={site.name} lede={site.tagline} as="h1">
-    <HeroSketch slot="background" />
-  </Section>
+  <Hero content={content} />
 </BaseLayout>
