@@ -1,0 +1,126 @@
+---
+// A job with measured outcomes. Client code is under NDA, so the card lists
+// outcomes, value first, and links to the case study when there is one.
+import Tag from '../ui/Tag.astro';
+import type { Role } from '../../lib/content';
+
+interface Props {
+  role: Role;
+}
+
+const { role } = Astro.props;
+---
+
+<article class="role">
+  <header class="role__head">
+    <p class="role__org">
+      {role.organization.name}
+      {
+        role.isCurrent && (
+          <span class="role__current">
+            <span class="role__dot" aria-hidden="true" />
+            Current
+          </span>
+        )
+      }
+      {role.context && <Tag>{role.context}</Tag>}
+    </p>
+    <h3 class="role__title">{role.title}</h3>
+    <p class="role__period">{role.period}</p>
+  </header>
+  <ul class="role__impact">
+    {
+      role.impact.map((m) => (
+        <li>
+          <strong class="role__value">{m.value}</strong> {m.label}
+        </li>
+      ))
+    }
+  </ul>
+  {
+    role.caseStudy && (
+      <p class="role__case">
+        <span class="eyebrow role__case-label">Case study</span>
+        <a class="pk-link" href={role.caseStudy.href}>
+          {role.caseStudy.title}
+        </a>
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    color: var(--ink);
+  }
+  .role__head {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .role__org {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    font: 500 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  /* A Tag on the card's own tint needs the section ground behind it. */
+  .role__org :global(.pk-tag) {
+    background: var(--bg);
+  }
+  .role__current {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+  }
+  .role__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .role__title {
+    font: 400 26px/32px var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .role__period {
+    font: 500 14px/20px var(--font-mono);
+    color: var(--ink-muted);
+  }
+  .role__impact {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+    color: var(--ink-muted);
+  }
+  .role__impact li {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .role__value {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .role__case {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+  .role__case-label {
+    color: var(--accent);
+  }
+  @media (min-width: 768px) {
+    .role {
+      padding: var(--space-8);
+    }
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+// One dated line from now back to the first job, study included, so the order
+// of events (industry, MSc, then Tencent) is clear before the role cards.
+import type { CareerStep } from '../../lib/content';
+
+interface Props {
+  steps: CareerStep[];
+}
+
+const { steps } = Astro.props;
+---
+
+{
+  steps.length > 1 && (
+    <ol class="career-path" aria-label="Career path" style={`--steps: ${steps.length}`}>
+      {steps.map((s) => (
+        <li class:list={['career-path__step', { 'is-current': s.isCurrent, 'is-study': s.isStudy }]}>
+          <span class="career-path__years">
+            {s.startYear}–{s.endYear}
+          </span>
+          <span class="career-path__org">{s.organization.short}</span>
+          <span class="career-path__label">{s.label}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style>
+  .career-path {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .career-path__step {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding-left: var(--space-6);
+    min-width: 0;
+  }
+  /* The dot on the line. Filled for jobs, hollow for study, accent for now. */
+  .career-path__step::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .career-path__step.is-study::before {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 2px var(--line-strong);
+  }
+  .career-path__step.is-current::before {
+    background: var(--accent);
+  }
+  /* The line itself, joining the dots. */
+  .career-path__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 21px;
+    bottom: calc(-1 * var(--space-4) + 4px);
+    width: 2px;
+    background: var(--line);
+  }
+  .career-path__years {
+    font: 500 14px/20px var(--font-mono);
+    color: var(--ink-muted);
+  }
+  .career-path__step.is-current .career-path__years {
+    color: var(--accent);
+  }
+  .career-path__org {
+    font: 500 18px/24px var(--font-sans);
+  }
+  .career-path__label {
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 860px) {
+    .career-path {
+      grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+    .career-path__step {
+      padding-left: 0;
+      padding-top: var(--space-6);
+    }
+    .career-path__step::before {
+      top: 0;
+    }
+    .career-path__step:not(:last-child)::after {
+      left: 16px;
+      right: calc(-1 * var(--space-6) + 4px);
+      top: 5px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+  }
+</style>

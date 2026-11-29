@@ -1,0 +1,46 @@
+---
+// Experience: a day section with the career path and a card per role that has
+// measured outcomes. Every role in full lives on the CV.
+import Section from '../ui/Section.astro';
+import Button from '../ui/Button.astro';
+import CareerPath from './CareerPath.astro';
+import RoleCard from './RoleCard.astro';
+import type { Content } from '../../lib/content';
+
+interface Props {
+  content: Content;
+}
+
+const { site, roles, careerPath } = Astro.props.content;
+const copy = site.sections.work;
+const withImpact = roles.filter((r) => r.impact.length);
+---
+
+<Section theme="day" id="work" title={copy.title ?? copy.eyebrow} lede={copy.lede}>
+  <CareerPath steps={careerPath} />
+  <ul class="role-grid" role="list">
+    {
+      withImpact.map((r) => (
+        <li>
+          <RoleCard role={r} />
+        </li>
+      ))
+    }
+  </ul>
+  <div>
+    <Button href="/cv/" variant="secondary">Every role in detail on the CV</Button>
+  </div>
+</Section>
+
+<style>
+  .role-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-8);
+  }
+  .role-grid > li {
+    display: grid;
+    min-width: 0;
+  }
+</style>
