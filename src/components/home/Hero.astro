@@ -131,9 +131,13 @@ const shippedAt = [...new Set(roles.filter((r) => r.impact.length).map((r) => r.
     .hero__copy {
       padding-top: 0;
     }
+    /* Right edge on the mouth's rim. HeroSketch sets the --mouth-* variables;
+       the defaults match its fallback image (centre at 74%, rim at 80px). */
     .hero__caption {
       display: block;
-      justify-self: end;
+      position: absolute;
+      right: calc(100% - var(--mouth-x, 74%) - var(--mouth-r, 80px));
+      bottom: var(--space-10);
       max-width: 36ch;
       text-align: right;
     }

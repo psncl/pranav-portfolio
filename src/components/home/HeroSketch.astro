@@ -9,6 +9,10 @@
 //
 // The CSS gradient on .hero-sketch is the fallback image when WebGL is
 // unavailable; the canvas fades in over it once its first frame is drawn.
+//
+// The script sets --mouth-x, --mouth-y and --mouth-r (px) on the enclosing
+// section, so content can line up with the mouth. Without WebGL they stay unset;
+// use the fallback image's geometry as the default (74%, 50%, 80px).
 ---
 
 <div class="hero-sketch" aria-hidden="true">
@@ -20,7 +24,14 @@
   import { startWormhole } from '../../scripts/wormhole';
 
   const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
-  if (canvas) startWormhole(canvas);
+  const host = canvas?.closest('section');
+  if (canvas) {
+    startWormhole(canvas, ({ x, y, radius }) => {
+      host?.style.setProperty('--mouth-x', `${x}px`);
+      host?.style.setProperty('--mouth-y', `${y}px`);
+      host?.style.setProperty('--mouth-r', `${radius}px`);
+    });
+  }
 </script>
 
 <style>

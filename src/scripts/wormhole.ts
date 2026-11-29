@@ -4,6 +4,8 @@
 // - Draws one still frame and stops under prefers-reduced-motion.
 // - Without WebGL it returns early and the CSS fallback image stays visible.
 // - Sets data-ready on the canvas once the first frame is drawn (CSS fades it in).
+// - Calls onLayout with the mouth's centre and radius (CSS px, from the canvas's
+//   top-left) whenever they change, so the page can align things to the sketch.
 import { FRAG } from './wormhole.frag';
 
 const VERT = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
@@ -14,7 +16,10 @@ const WIDE = 860;
 /** Mouth position on narrow screens, in CSS px from the canvas's top-right corner. Matches the CSS fallback. */
 export const NARROW_MOUTH = { right: 52, top: 54, radius: 36 };
 
-export function startWormhole(canvas: HTMLCanvasElement): void {
+/** Mouth centre and radius in CSS px, measured from the canvas's top-left corner. */
+export type MouthLayout = { x: number; y: number; radius: number };
+
+export function startWormhole(canvas: HTMLCanvasElement, onLayout?: (mouth: MouthLayout) => void): void {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return;
 
@@ -72,14 +77,17 @@ export function startWormhole(canvas: HTMLCanvasElement): void {
     }
     gl!.viewport(0, 0, w, h);
     gl!.uniform2f(u.res, w, h);
-    if (canvas.clientWidth >= WIDE) {
-      // Right of the copy, vertically centred (GL y is bottom-up).
-      gl!.uniform2f(u.center, w * 0.74, h * 0.5);
-      gl!.uniform1f(u.radius, Math.min(w, h) * 0.2);
-    } else {
-      gl!.uniform2f(u.center, w - NARROW_MOUTH.right * dpr, h - NARROW_MOUTH.top * dpr);
-      gl!.uniform1f(u.radius, NARROW_MOUTH.radius * dpr);
-    }
+    const cw = canvas.clientWidth;
+    const ch = canvas.clientHeight;
+    const mouth: MouthLayout =
+      cw >= WIDE
+        ? // Right of the copy, vertically centred.
+          { x: cw * 0.74, y: ch * 0.5, radius: Math.min(cw, ch) * 0.2 }
+        : { x: cw - NARROW_MOUTH.right, y: NARROW_MOUTH.top, radius: NARROW_MOUTH.radius };
+    // GL y is bottom-up and in device pixels (w/cw and h/ch are the actual scale).
+    gl!.uniform2f(u.center, mouth.x * (w / cw), h - mouth.y * (h / ch));
+    gl!.uniform1f(u.radius, mouth.radius * (h / ch));
+    onLayout?.(mouth);
   }
 
   function frame(now: number) {
