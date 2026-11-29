@@ -58,9 +58,13 @@ const hasHead = Boolean(eyebrow || title || lede);
     display: grid;
     gap: var(--space-10);
   }
+  /* Titles keep a reading measure; the lede is one sentence or two, so it may run
+     the full container width instead of wrapping early. */
   .pk-section-head {
     display: grid;
     gap: var(--space-2);
+  }
+  .pk-section-head :is(h1, h2) {
     max-width: var(--measure);
   }
   .pk-eyebrow {
