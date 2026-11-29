@@ -1,0 +1,390 @@
+---
+// A case study page, one per file in src/content/case-studies/, linked from its role's card.
+// Sections: header with the headline numbers and size diagram (night) →
+//   the story: challenge, insight, approach, results, beside the role's facts (day).
+// It ends on day, above the night footer.
+import type { GetStaticPaths } from 'astro';
+import { getContent, type CaseStudy } from '../../lib/content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/ui/Section.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Tag from '../../components/ui/Tag.astro';
+import StatGrid from '../../components/ui/StatGrid.astro';
+import Stat from '../../components/ui/Stat.astro';
+
+export const getStaticPaths = (async () => {
+  const { caseStudies } = await getContent();
+  return caseStudies.map((caseStudy) => ({ params: { id: caseStudy.id }, props: { caseStudy } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  caseStudy: CaseStudy;
+}
+
+const { caseStudy: cs } = Astro.props;
+const { site } = await getContent();
+const { role } = cs;
+const org = role.organization;
+const size = cs.size && cs.sizeFigures && { ...cs.size, ...cs.sizeFigures };
+// The after bar is drawn to scale, but never thinner than a sliver that can be seen.
+const afterWidth = size && `${Math.max(0.5, Math.min(100, size.ratio * 100)).toFixed(1)}%`;
+
+const facts = [
+  ['Company', org.name],
+  ['Role', role.title],
+  ['When', role.period],
+  role.location && ['Where', role.location],
+].filter((r): r is [string, string] => Boolean(r));
+---
+
+<BaseLayout title={`${cs.title} | ${org.name} case study | ${site.name}`} description={cs.summary}>
+  <Section theme="night" id="case" class="case-head" aria-labelledby="case-title">
+    <nav class="crumbs small" aria-label="Breadcrumb">
+      <ol>
+        <li><a class="pk-link" href="/">Home</a></li>
+        <li><a class="pk-link" href="/#work">Experience</a></li>
+        <li><span aria-current="page">Case study</span></li>
+      </ol>
+    </nav>
+
+    <header class="case-head__copy">
+      <p class="eyebrow case-head__eyebrow">Case study · {org.name}</p>
+      <h1 id="case-title" class="heading-xl">{cs.title}</h1>
+      <p class="lead case-head__summary">{cs.summary}</p>
+    </header>
+
+    {
+      cs.metrics.length > 0 && (
+        <StatGrid label="Results">
+          {cs.metrics.map((m) => (
+            <Stat value={m.value} label={m.label} />
+          ))}
+        </StatGrid>
+      )
+    }
+
+    {
+      size && (
+        <figure class="size" aria-labelledby="size-caption">
+          <div class="size__row">
+            <p class="size__head">
+              <span>Before</span>
+              <strong>{size.before}</strong>
+            </p>
+            <div class="size__bar">
+              <span class="size__fill size__fill--before" style="width: 100%" />
+            </div>
+            <p class="size__note">Everything packaged into the APK</p>
+          </div>
+          <div class="size__row">
+            <p class="size__head">
+              <span>After</span>
+              <strong>{size.after}</strong>
+            </p>
+            <div class="size__bar">
+              <span class="size__fill size__fill--after" style={`width: ${afterWidth}`} />
+            </div>
+            {size.shipped.length > 0 && <p class="size__note">Ships only: {size.shipped.join(' + ')}</p>}
+          </div>
+          {
+            size.onDemand.length > 0 && (
+              <div class="size__demand">
+                <p class="size__head">
+                  <span>Downloaded on demand, mounted at runtime</span>
+                </p>
+                <ul class="paks" role="list">
+                  {size.onDemand.map((p) => (
+                    <li>
+                      <span class="paks__label code">PAK</span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+          <figcaption id="size-caption" class="small size__caption">
+            APK size before and after, drawn to scale: {size.smaller} smaller.
+          </figcaption>
+        </figure>
+      )
+    }
+  </Section>
+
+  <Section theme="day" id="story">
+    <div class="story">
+      <div class="story__main">
+        <section class="block" aria-labelledby="challenge-title">
+          <h2 id="challenge-title" class="heading-l">The challenge</h2>
+          <p class="block__text">{cs.challenge}</p>
+        </section>
+
+        {
+          cs.insight && (
+            <section class="block" aria-labelledby="insight-title">
+              <h2 id="insight-title" class="heading-l">The insight</h2>
+              <p class="block__text">{cs.insight}</p>
+            </section>
+          )
+        }
+
+        <section class="block" aria-labelledby="approach-title">
+          <h2 id="approach-title" class="heading-l">The approach</h2>
+          <ol class="steps">
+            {
+              cs.approach.map((a, i) => (
+                <li>
+                  <span class="steps__num code">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{a}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        <section class="block" aria-labelledby="results-title">
+          <h2 id="results-title" class="heading-l">The results</h2>
+          <ul class="checklist" role="list">
+            {
+              cs.results.map((r) => (
+                <li>
+                  <Icon name="check" class="checklist__icon" />
+                  <span>{r}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <aside aria-label="Case study facts">
+        <dl class="facts">
+          {
+            facts.map(([k, v]) => (
+              <div class="facts__row">
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+          {
+            cs.stack.length > 0 && (
+              <div class="facts__row">
+                <dt>Stack</dt>
+                <dd>
+                  <ul class="facts__tags" aria-label="Stack">
+                    {cs.stack.map((s) => (
+                      <li>
+                        <Tag variant="code">{s.name}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+    </div>
+
+    <div>
+      <Button href="/#work" variant="secondary">Back to Experience</Button>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  /* ---- Header ---- */
+  .crumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--ink-muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--line-strong);
+  }
+  .crumbs [aria-current] {
+    color: var(--ink-muted);
+  }
+  .case-head {
+    padding-top: var(--space-10);
+  }
+  .case-head__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+  .case-head__eyebrow {
+    color: var(--accent);
+    margin-bottom: calc(var(--space-2) * -1);
+  }
+  .case-head__summary {
+    color: var(--ink-muted);
+  }
+
+  /* ---- Size diagram ---- */
+  .size {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+  }
+  @media (min-width: 768px) {
+    .size {
+      padding: var(--space-10);
+    }
+  }
+  .size__row,
+  .size__demand {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .size__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    font: 500 13px/16px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .size__head strong {
+    font: 500 34px/40px var(--font-sans);
+    letter-spacing: -0.025em;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .size__bar {
+    height: 26px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .size__fill {
+    display: block;
+    height: 100%;
+    min-width: 6px;
+  }
+  .size__fill--before {
+    background: var(--accent);
+  }
+  .size__fill--after {
+    background: var(--status-done);
+  }
+  .size__note {
+    color: var(--ink-muted);
+  }
+  .size__demand {
+    gap: var(--space-3);
+    padding-top: var(--space-6);
+    border-top: 1px dashed var(--line-strong);
+  }
+  .paks {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .paks li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+  }
+  .paks__label {
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--status-wip);
+    background: var(--status-wip-soft);
+  }
+  .size__caption {
+    color: var(--ink-muted);
+  }
+
+  /* ---- The story ---- */
+  .story {
+    display: grid;
+    gap: var(--space-10);
+  }
+  @media (min-width: 900px) {
+    .story {
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+      gap: var(--space-15);
+    }
+  }
+  .story__main {
+    display: grid;
+    gap: var(--space-15);
+    max-width: var(--measure);
+    align-content: start;
+  }
+  .block {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .steps,
+  .checklist {
+    list-style: none;
+    display: grid;
+  }
+  .steps li,
+  .checklist li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .steps__num {
+    color: var(--accent);
+    padding-top: 3px;
+  }
+  .checklist :global(.checklist__icon) {
+    margin-top: 4px;
+    color: var(--accent);
+  }
+
+  /* ---- Facts ---- */
+  .facts {
+    display: grid;
+    margin: 0;
+    align-content: start;
+  }
+  .facts__row {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .facts__row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  dd {
+    margin: 0;
+    font: 500 17px/26px var(--font-sans);
+  }
+  .facts__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-1);
+  }
+</style>
