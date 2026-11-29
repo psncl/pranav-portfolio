@@ -1,8 +1,7 @@
 ---
 // A project in the home-page grid: a muted clip (or the cover image) with the
-// linked title and tagline set over its lower part, as on the old site, then a
-// band strip along the bottom with the status or category and the platforms.
-// The whole tile is the link.
+// linked title, tagline and tags (status or category, platforms) set over its
+// lower part, as on the old site. The whole tile is the link.
 // Clips play only while on screen and stay on their poster under reduced motion.
 import { Image } from 'astro:assets';
 import StatusTag from '../ui/StatusTag.astro';
@@ -44,11 +43,11 @@ const cropStyle = v && (cropTop || cropBottom)
       <a class="tile__link" href={p.href}>{p.name}</a>
     </Heading>
     <p class="tile__tagline">{p.tagline}</p>
+    <div class="tile__tags">
+      {p.status === 'wip' ? <StatusTag status="wip" /> : <Tag>{p.category}</Tag>}
+      {p.platforms.map((pl) => <Tag>{pl.name}</Tag>)}
+    </div>
   </div>
-  </div>
-  <div class="tile__tags" data-theme="band">
-    {p.status === 'wip' ? <StatusTag status="wip" /> : <Tag>{p.category}</Tag>}
-    {p.platforms.map((pl) => <Tag>{pl.name}</Tag>)}
   </div>
 </article>
 
@@ -71,15 +70,9 @@ const cropStyle = v && (cropTop || cropBottom)
 </script>
 
 <style>
-  /* Two rows: the visual (clip with the text over it) and the tag band. Inside a
-     grid that gives each card two tracks (see Projects.astro), the rows are shared
-     across the row of cards, so the bands line up. Elsewhere they're auto. */
   .tile {
     position: relative;
     display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 2;
-    row-gap: 0;
     min-width: 0;
     overflow: hidden;
     border-radius: var(--radius-lg);
@@ -90,7 +83,7 @@ const cropStyle = v && (cropTop || cropBottom)
   /* The clip and the text share one grid cell: the clip fills it, the text sits
      at the bottom. The spacer keeps the visual at least 4:3; longer text makes it
      taller instead of being cut off. The text block isn't positioned, so the
-     link's hit area (positioned on .tile) still covers the whole card, band included.
+     link's hit area (positioned on .tile) still covers the whole card.
      Always night colours: the text sits on footage. */
   .tile__visual {
     isolation: isolate;
@@ -110,21 +103,6 @@ const cropStyle = v && (cropTop || cropBottom)
     z-index: -1; /* under the text; .tile__visual's isolation keeps it inside the card */
     overflow: hidden;
   }
-  /* Darkens the footage towards the bottom so the text reads on any frame. */
-  .tile__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgb(5 6 10 / 0) 0%,
-      rgb(5 6 10 / 0) 18%,
-      rgb(5 6 10 / 0.62) 40%,
-      rgb(5 6 10 / 0.88) 62%,
-      rgb(5 6 10 / 0.96) 100%
-    );
-  }
   .tile__media > :global(:is(video, img)) {
     position: absolute;
     inset: 0;
@@ -142,12 +120,21 @@ const cropStyle = v && (cropTop || cropBottom)
   .tile:hover .tile__media > :global(:is(video, img)) {
     transform: scale(1.035);
   }
+  /* The darkening travels with the text: it fades in over the 60px above the
+     title and is at least 70% dark behind it, however long the text is, so the
+     text reads on any frame (Project T's bright sand included). */
   .tile__body {
     grid-area: 1 / 1;
     align-self: end;
     display: grid;
     gap: var(--space-2);
-    padding: var(--space-6);
+    padding: var(--space-15) var(--space-6) var(--space-6);
+    background: linear-gradient(
+      180deg,
+      rgb(5 6 10 / 0) 0,
+      rgb(5 6 10 / 0.7) var(--space-15),
+      rgb(5 6 10 / 0.94) 100%
+    );
     text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
   }
   .tile__title {
@@ -189,14 +176,18 @@ const cropStyle = v && (cropTop || cropBottom)
     opacity: 0.88;
   }
 
-  /* Band strip: the same slate blue as "Shipped at" (data-theme="band"). */
   .tile__tags {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    align-content: flex-start; /* tags keep their size when the shared row is taller */
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-6);
-    background: var(--bg);
+    margin-top: var(--space-2);
+    text-shadow: none;
+  }
+  /* On footage the tags get a translucent dark fill, so they read without
+     becoming a solid strip. */
+  .tile__tags :global(.pk-tag) {
+    background: rgb(10 11 16 / 0.7);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
   }
 </style>
