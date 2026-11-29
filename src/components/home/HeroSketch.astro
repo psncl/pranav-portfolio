@@ -1,0 +1,97 @@
+---
+// The live WebGL wormhole behind the hero. A background layer: place it inside a
+// positioned night section (Section's "background" slot). It fills its parent.
+//
+// Wide screens: the mouth sits right of the copy, vertically centred, and a
+// scrim fades the left side so the text stays readable.
+// Narrow screens: a small mouth in the top-right corner, and the scrim fades
+// downwards. The copy needs about 108px of top padding to clear it.
+//
+// The CSS gradient on .hero-sketch is the fallback image when WebGL is
+// unavailable; the canvas fades in over it once its first frame is drawn.
+---
+
+<div class="hero-sketch" aria-hidden="true">
+  <canvas class="hero-sketch__canvas" data-hero-canvas></canvas>
+  <div class="hero-sketch__scrim"></div>
+</div>
+
+<script>
+  import { startWormhole } from '../../scripts/wormhole';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+  if (canvas) startWormhole(canvas);
+</script>
+
+<style>
+  .hero-sketch {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    /* Fallback: a still image of the mouth, in the shader's own colours. */
+    background:
+      radial-gradient(
+        circle at 74% 50%,
+        #ffd9ad 0 3px,
+        #ff8a3d 16px,
+        #7a2f6b 46px,
+        #1a1030 76px,
+        rgb(200 214 255 / 0.75) 80px,
+        rgb(130 150 230 / 0.18) 86px,
+        transparent 124px
+      ),
+      radial-gradient(ellipse 60% 45% at 74% 50%, rgb(124 150 255 / 0.08), transparent 70%),
+      var(--bg);
+  }
+  .hero-sketch__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease);
+  }
+  .hero-sketch__canvas[data-ready] {
+    opacity: 1;
+  }
+  .hero-sketch__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        var(--bg) 0%,
+        color-mix(in srgb, var(--bg) 92%, transparent) 34%,
+        color-mix(in srgb, var(--bg) 35%, transparent) 62%,
+        transparent 80%
+      ),
+      linear-gradient(0deg, var(--bg) 0%, transparent 22%);
+  }
+
+  /* Keep in step with NARROW_MOUTH in src/scripts/wormhole.ts. */
+  @media (max-width: 859.98px) {
+    .hero-sketch {
+      background:
+        radial-gradient(
+          circle at calc(100% - 52px) 54px,
+          #ffd9ad 0 2px,
+          #ff8a3d 7px,
+          #7a2f6b 20px,
+          #1a1030 33px,
+          rgb(200 214 255 / 0.7) 36px,
+          transparent 50px
+        ),
+        var(--bg);
+    }
+    .hero-sketch__scrim {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bg) 10%, transparent) 0%,
+        color-mix(in srgb, var(--bg) 82%, transparent) 34%,
+        var(--bg) 100%
+      );
+    }
+  }
+</style>

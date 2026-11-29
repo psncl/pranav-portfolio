@@ -4,10 +4,13 @@
 import { getContent } from '../lib/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/ui/Section.astro';
+import HeroSketch from '../components/home/HeroSketch.astro';
 
 const { site } = await getContent();
 ---
 
 <BaseLayout title={site.seo.title} description={site.seo.description} lang={site.lang}>
-  <Section theme="night" id="top" eyebrow={site.headline} title={site.name} lede={site.tagline} as="h1" />
+  <Section theme="night" id="top" eyebrow={site.headline} title={site.name} lede={site.tagline} as="h1">
+    <HeroSketch slot="background" />
+  </Section>
 </BaseLayout>

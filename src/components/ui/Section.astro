@@ -1,6 +1,7 @@
 ---
 // A full-width, square-edged band that sets the colour of everything inside it.
 // The first section on a page is `night` (it holds the WebGL hero); then alternate.
+// The "background" slot sits behind the content and fills the band (used by HeroSketch).
 import type { HTMLAttributes } from 'astro/types';
 
 export type SectionTheme = 'night' | 'day';
@@ -25,6 +26,7 @@ const hasHead = Boolean(eyebrow || title || lede);
   aria-labelledby={headingId}
   {...attrs}
 >
+  <slot name="background" />
   <div class="pk-section__inner">
     {
       hasHead && (
@@ -41,6 +43,8 @@ const hasHead = Boolean(eyebrow || title || lede);
 
 <style>
   .pk-section {
+    position: relative;
+    isolation: isolate;
     background: var(--bg);
     color: var(--ink);
     padding-block: var(--section-pad-sm);
