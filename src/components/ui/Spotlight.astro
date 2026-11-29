@@ -145,6 +145,26 @@ const hasTags = Boolean(status) || tags.length > 0;
     align-self: stretch;
     text-align: left; /* in line with the text below it */
   }
+  /* Phones: the label sits in the top-left corner, the item stays at the bottom,
+     and the picture also darkens a little along the top so the label reads. */
+  @media (max-width: 767.98px) {
+    .pk-spotlight--cover {
+      padding-top: var(--space-6);
+    }
+    .pk-spotlight--cover .pk-spotlight__heading {
+      margin-bottom: auto;
+    }
+    .pk-spotlight--cover::after {
+      background: linear-gradient(
+        180deg,
+        rgb(5 6 10 / 0.6) 0%,
+        rgb(5 6 10 / 0) 18%,
+        rgb(5 6 10 / 0.35) 40%,
+        rgb(5 6 10 / 0.85) 65%,
+        rgb(5 6 10 / 0.95) 100%
+      );
+    }
+  }
   .pk-spotlight--cover .pk-spotlight__text {
     text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
   }
