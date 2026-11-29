@@ -104,9 +104,6 @@ const Tag = href ? 'a' : 'div';
       line-height: 56px;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pk-stat--link:hover :global(.pk-stat__arrow) {
-      transform: none;
-    }
-  }
+  /* Reduced motion: the arrow still shifts on hover, but instantly (base.css
+     removes transition durations), so the state change stays visible. */
 </style>
