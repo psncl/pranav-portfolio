@@ -13,13 +13,19 @@ interface Props {
   description: string;
   image?: { src: ImageMetadata; alt: string };
   status?: 'wip' | 'complete';
+  /** One short line under the description, e.g. "Updated 17 Nov 2026 · Next up: Skybox". */
+  meta?: string;
+  /** Heading level of the panel heading; the item title is one level below. Defaults to 2. */
+  level?: 2 | 3;
 }
 
-const { heading, title, href, description, image, status } = Astro.props;
+const { heading, title, href, description, image, status, meta, level = 2 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+const Title = level === 2 ? 'h3' : 'h4';
 ---
 
 <section class="pk-spotlight" aria-label={heading}>
-  <h2 class="pk-spotlight__heading">{heading}</h2>
+  <Heading class="pk-spotlight__heading">{heading}</Heading>
   <div class="pk-spotlight__item">
     {
       image && (
@@ -27,11 +33,12 @@ const { heading, title, href, description, image, status } = Astro.props;
       )
     }
     <div class="pk-spotlight__text">
-      <h3 class="pk-spotlight__title">
+      <Title class="pk-spotlight__title">
         <a class="pk-link" href={href}>{title}</a>
         {status && <StatusTag status={status} />}
-      </h3>
+      </Title>
       <p class="pk-spotlight__desc">{description}</p>
+      {meta && <p class="pk-spotlight__meta">{meta}</p>}
     </div>
   </div>
 </section>
@@ -83,6 +90,10 @@ const { heading, title, href, description, image, status } = Astro.props;
     letter-spacing: -0.01em;
   }
   .pk-spotlight__desc {
+    color: var(--ink-muted);
+  }
+  .pk-spotlight__meta {
+    font: 400 15px/22px var(--font-sans);
     color: var(--ink-muted);
   }
   @media (min-width: 768px) {

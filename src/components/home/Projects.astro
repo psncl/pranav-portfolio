@@ -1,0 +1,63 @@
+---
+// Projects: a night section, so renders and footage sit on near-black.
+// The featured project gets the Spotlight; the rest follow as tiles.
+import Section from '../ui/Section.astro';
+import Spotlight from '../ui/Spotlight.astro';
+import ProjectTile from './ProjectTile.astro';
+import { formatDate } from '../../lib/format';
+import type { Content } from '../../lib/content';
+
+interface Props {
+  content: Content;
+}
+
+const { site, projects, featuredProject: featured } = Astro.props.content;
+const copy = site.sections.projects;
+const others = projects.filter((p) => p !== featured);
+const featuredMeta = featured
+  ? [featured.updated && `Updated ${formatDate(featured.updated)}`, featured.status === 'wip' && featured.roadmap[0] && `Next up: ${featured.roadmap[0]}`]
+      .filter(Boolean)
+      .join(' · ')
+  : '';
+---
+
+<Section theme="night" id="projects" eyebrow={copy.eyebrow} title={copy.title} lede={copy.lede}>
+  {
+    featured && (
+      <Spotlight
+        heading="Featured project"
+        level={3}
+        title={featured.title}
+        href={featured.href}
+        description={featured.tagline}
+        image={featured.image}
+        status={featured.status}
+        meta={featuredMeta || undefined}
+      />
+    )
+  }
+  {
+    others.length > 0 && (
+      <ul class="project-grid" role="list">
+        {others.map((p) => (
+          <li>
+            <ProjectTile project={p} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Section>
+
+<style>
+  .project-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-8);
+  }
+  .project-grid > li {
+    display: grid;
+    min-width: 0;
+  }
+</style>

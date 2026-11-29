@@ -1,0 +1,143 @@
+---
+// A project in the home-page grid: a muted clip (or the cover image), status or
+// category, the linked title and the tagline. The whole tile is the link.
+// Clips play only while on screen and stay on their poster under reduced motion.
+import { Image } from 'astro:assets';
+import StatusTag from '../ui/StatusTag.astro';
+import Tag from '../ui/Tag.astro';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  project: Project;
+  /** Heading level for the title. Defaults to h3 (tiles sit under the section h2). */
+  as?: 'h3' | 'h4';
+}
+
+const { project: p, as: Heading = 'h3' } = Astro.props;
+const v = p.video;
+
+// Hide a burned-in title band or a captured window bar: the tile already has a title.
+const cropTop = v?.captionBand?.edge === 'top' ? v.captionBand.height : (v?.cropTop ?? 0);
+const cropBottom = v?.captionBand?.edge === 'bottom' ? v.captionBand.height : 0;
+const cropStyle = v && (cropTop || cropBottom)
+  ? `--crop-top: ${(cropTop / v.height).toFixed(4)}; --crop-bottom: ${(cropBottom / v.height).toFixed(4)}`
+  : undefined;
+---
+
+<article class="tile">
+  <div class:list={['tile__media', { 'tile__media--cropped': cropStyle }]} style={cropStyle}>
+    {
+      v ? (
+        <video muted loop playsinline preload="none" poster={v.poster} tabindex="-1" aria-hidden="true" data-autoplay>
+          <source src={v.srcSmall ?? v.src} type="video/mp4" />
+        </video>
+      ) : (
+        <Image src={p.image.src} alt={p.image.alt} widths={[480, 800]} sizes="(min-width: 1024px) 360px, (min-width: 700px) 45vw, 100vw" />
+      )
+    }
+  </div>
+  <div class="tile__body">
+    <div class="tile__tags">
+      {p.status === 'wip' ? <StatusTag status="wip" /> : <Tag>{p.category}</Tag>}
+      {p.platforms.map((pl) => <Tag>{pl.name}</Tag>)}
+    </div>
+    <Heading class="tile__title">
+      <a class="tile__link" href={p.href}>{p.name}</a>
+    </Heading>
+    <p class="tile__tagline">{p.tagline}</p>
+  </div>
+</article>
+
+<script>
+  const clips = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (clips.length && !reduceMotion && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const clip = target as HTMLVideoElement;
+          if (isIntersecting) clip.play().catch(() => {});
+          else clip.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    clips.forEach((c) => io.observe(c));
+  }
+</script>
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    color: var(--ink);
+  }
+  .tile__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000000; /* letterbox behind footage, the same in both sections */
+  }
+  .tile__media > :global(*) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Scale the clip so the cropped band falls outside the frame. */
+  .tile__media--cropped > :global(video) {
+    inset: auto 0;
+    top: calc(-100% * var(--crop-top) / (1 - var(--crop-top) - var(--crop-bottom)));
+    height: calc(100% / (1 - var(--crop-top) - var(--crop-bottom)));
+  }
+  .tile__body {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+  .tile__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .tile__title {
+    font: 400 26px/32px var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .tile__link {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The whole tile is the link's hit area. */
+  .tile__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .tile:hover .tile__link {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  .tile__link:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    box-shadow: 0 -2px var(--focus), 0 4px var(--on-focus);
+  }
+  .tile:has(.tile__link:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .tile__tagline {
+    color: var(--ink-muted);
+  }
+</style>

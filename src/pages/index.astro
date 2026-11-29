@@ -4,6 +4,7 @@ import { getContent } from '../lib/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
 import Highlights from '../components/home/Highlights.astro';
+import Projects from '../components/home/Projects.astro';
 
 const content = await getContent();
 const { site } = content;
@@ -12,4 +13,5 @@ const { site } = content;
 <BaseLayout title={site.seo.title} description={site.seo.description}>
   <Hero content={content} />
   <Highlights stats={site.stats} />
+  <Projects content={content} />
 </BaseLayout>

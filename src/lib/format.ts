@@ -32,3 +32,9 @@ export function percentSmaller(before: number, after: number): string {
 function trim(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
 }
+
+/** "2026-11-17" -> "17 Nov 2026" */
+export function formatDate(value: string): string {
+  const [y, m, d] = value.split('-');
+  return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`;
+}
