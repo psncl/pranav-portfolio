@@ -82,6 +82,34 @@
   --status-done-soft: #1b3b37;
 }
 
+/* Print (the CV's "Save as PDF"): every scope prints with the day values, so
+   paper gets dark ink on white whatever theme a section uses on screen. */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+
+    --bg: #ffffff;
+    --surface-card: #f1f4f8;
+    --surface-spotlight: #fff0e3;
+    --line: #dde1e8;
+    --line-strong: #828796;
+
+    --ink: #1d1f26;
+    --ink-muted: #575c6b;
+    --accent: #b6480b;
+
+    --action: #1d1f26;
+    --action-hover: #3a3e4a;
+    --on-action: #ffffff;
+
+    --status-wip: #175d99;
+    --status-wip-soft: #e5eef8;
+    --status-done: #0d6e49;
+    --status-done-soft: #e3f3ea;
+  }
+}
+
 :root {
   /* Focus: the same in every section. Yellow fill, dark text, 4px dark bar beneath. */
   --focus: #ffdc73;
@@ -112,6 +140,7 @@
 
   /* Layout */
   --container: 1180px;
+  --container-narrow: 1040px; /* Reading pages (the CV); header and footer keep --container. */
   --measure: 68ch;
   --header-height: 72px;
 

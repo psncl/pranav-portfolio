@@ -1,0 +1,622 @@
+---
+// The full CV: every role, bullet and skill. The home page links here instead of
+// carrying all of this itself. Sections alternate from the night header and end on
+// day, above the night footer:
+//   header (night) → profile + experience (day) → selected projects (night) →
+//   skills, education, recognition (day).
+// Each block is a row: a small label on the left, the content on the right.
+// "Save as PDF" prints it; every theme prints as day (tokens.css), on one column.
+import { getContent } from '../lib/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/ui/Section.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import Tag from '../components/ui/Tag.astro';
+
+const { site, roles, projects, skillGroups, education, achievements } = await getContent();
+
+const github = site.socials.find((s) => s.icon === 'github');
+const linkedin = site.socials.find((s) => s.icon === 'linkedin');
+const siteHost = site.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const orgs = [...new Set(roles.map((r) => r.organization.name))].join(', ');
+const description = `CV of ${site.name}, ${site.headline}: ${site.experienceLine}. ${orgs}.`.slice(0, 300);
+
+const projectMeta = (p: (typeof projects)[number]) =>
+  [p.status === 'wip' ? 'In progress' : p.year, p.platforms.map((pl) => pl.name).join(', ')].filter(Boolean).join(' · ');
+---
+
+<BaseLayout title={`CV | ${site.name}, ${site.headline}`} description={description}>
+  <Section theme="night" id="cv" class="cv-head" aria-labelledby="cv-name">
+    <nav class="crumbs small no-print" aria-label="Breadcrumb">
+      <ol>
+        <li><a class="pk-link" href="/">Home</a></li>
+        <li><span aria-current="page">CV</span></li>
+      </ol>
+    </nav>
+
+    <header class="cv-head__row">
+      <div class="cv-head__copy">
+        <p class="eyebrow cv-head__eyebrow no-print">Curriculum vitae</p>
+        <h1 id="cv-name" class="heading-xl">{site.name}</h1>
+        <p class="lead cv-head__role">{site.headline} · {site.location}</p>
+        <ul class="cv-contact small" aria-label="Contact">
+          <li>
+            <a href={`mailto:${site.email}`}><Icon name="mail" size={16} /><span>{site.email}</span></a>
+          </li>
+          {
+            linkedin && (
+              <li>
+                <a href={linkedin.url} rel="me noopener" target="_blank">
+                  <Icon name="linkedin" size={16} />
+                  <span>{linkedin.handle}</span>
+                </a>
+              </li>
+            )
+          }
+          {
+            github && (
+              <li>
+                <a href={github.url} rel="me noopener" target="_blank">
+                  <Icon name="github" size={16} />
+                  <span>{github.handle}</span>
+                </a>
+              </li>
+            )
+          }
+          <li class="print-only"><span>{siteHost}</span></li>
+        </ul>
+      </div>
+      <div class="cv-head__actions no-print">
+        <Button variant="secondary" data-print hidden>
+          <Icon name="download" size={18} />
+          Save as PDF
+        </Button>
+        <Button href={`mailto:${site.email}`} arrow={false}>
+          <Icon name="mail" size={18} />
+          Email me
+        </Button>
+      </div>
+    </header>
+  </Section>
+
+  <Section theme="day" id="cv-experience" class="cv-sheet">
+    <section class="cv-row" aria-labelledby="cv-profile">
+      <h2 id="cv-profile" class="eyebrow cv-row__label">Profile</h2>
+      <ul class="cv-profile" role="list">
+        {site.profileLines.map((line) => <li>{line}</li>)}
+      </ul>
+    </section>
+
+    <section class="cv-row" aria-labelledby="cv-work">
+      <h2 id="cv-work" class="eyebrow cv-row__label">Experience</h2>
+      <div class="cv-row__body">
+        {
+          roles.map((r) => (
+            <article class="cv-item">
+              <header class="cv-item__head">
+                <h3 class="cv-item__title">
+                  {r.title} <span class="cv-item__at">at {r.organization.name}</span>
+                </h3>
+                <p class="cv-item__when">{[r.period, r.location, r.context].filter(Boolean).join(' · ')}</p>
+              </header>
+              <p class="cv-item__summary">{r.summary}</p>
+              {r.points && r.points.length > 0 && (
+                <ul class="bullets">
+                  {r.points.map((pt) => (
+                    <li>{pt}</li>
+                  ))}
+                </ul>
+              )}
+              {r.groups?.map((g) => (
+                <div class="cv-group">
+                  <h4 class="eyebrow cv-group__title">{g.title}</h4>
+                  <ul class="bullets">
+                    {g.points.map((pt) => (
+                      <li>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {r.caseStudy && (
+                <p class="cv-item__case small no-print">
+                  Case study: <a class="pk-link" href={r.caseStudy.href}>{r.caseStudy.title}</a>
+                </p>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </Section>
+
+  <Section theme="night" id="cv-projects" class="cv-sheet">
+    <section class="cv-row" aria-labelledby="cv-projects-title">
+      <h2 id="cv-projects-title" class="eyebrow cv-row__label">Selected projects</h2>
+      <div class="cv-row__body">
+        {
+          projects.map((p) => (
+            <article class="cv-item">
+              <header class="cv-item__head">
+                <h3 class="cv-item__title">
+                  <a class="cv-item__link" href={p.href}>{p.title}</a>
+                </h3>
+                <p class="cv-item__when">{projectMeta(p)}</p>
+              </header>
+              <p class="cv-item__summary">{p.tagline}</p>
+              {p.highlights.length > 0 && (
+                <ul class="bullets">
+                  {p.highlights.slice(0, 4).map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </Section>
+
+  <Section theme="day" id="cv-more" class="cv-sheet">
+    <section class="cv-row" aria-labelledby="cv-skills">
+      <h2 id="cv-skills" class="eyebrow cv-row__label">Skills</h2>
+      <dl class="skills">
+        {
+          skillGroups.map((g) => (
+            <div class="skills__row">
+              <dt>{g.label}</dt>
+              <dd>
+                <ul class="skills__tags" aria-label={g.label}>
+                  {g.skills.map((s) => (
+                    <li>
+                      <Tag variant="code">{s.name}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="cv-row" aria-labelledby="cv-education">
+      <h2 id="cv-education" class="eyebrow cv-row__label">Education</h2>
+      <div class="cv-row__body">
+        {
+          education.map((e) => (
+            <article class="cv-item">
+              <header class="cv-item__head">
+                <h3 class="cv-item__title">{e.course}</h3>
+                <p class="cv-item__when">{e.period}</p>
+              </header>
+              <p class="cv-item__summary">{e.institution}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="cv-row" aria-labelledby="cv-recognition">
+      <h2 id="cv-recognition" class="eyebrow cv-row__label">Recognition</h2>
+      <ul class="plain" role="list">
+        {
+          achievements.map((a) => (
+            <li>
+              <strong>{a.title}</strong>
+              {a.detail && <span>{a.detail}</span>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </Section>
+</BaseLayout>
+
+<script>
+  // "Save as PDF" opens the print dialog; without JavaScript the button stays hidden.
+  document.querySelectorAll<HTMLButtonElement>('[data-print]').forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', () => window.print());
+  });
+</script>
+
+<style>
+  /* The CV reads as a document: a narrower column than the home page. The site
+     header and footer keep the full container width. */
+  @media screen {
+    .cv-head :global(.pk-section__inner),
+    .cv-sheet :global(.pk-section__inner) {
+      max-width: var(--container-narrow);
+    }
+  }
+
+  /* ---- Header ---- */
+  .crumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--ink-muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--line-strong);
+  }
+  .cv-head {
+    padding-top: var(--space-10);
+  }
+  .cv-head__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-8);
+  }
+  .cv-head__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+  }
+  .cv-head__eyebrow {
+    color: var(--accent);
+    margin-bottom: calc(var(--space-2) * -1);
+  }
+  .cv-head__role {
+    color: var(--ink-muted);
+  }
+  .cv-contact {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+  .cv-contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+  .cv-contact a:hover {
+    color: var(--ink);
+  }
+  .cv-contact a:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  .cv-contact a:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    box-shadow: 0 4px 0 var(--on-focus);
+  }
+  .cv-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .cv-head__actions :global(.pk-button[hidden]) {
+    display: none;
+  }
+  @media (max-width: 479.98px) {
+    .cv-head__actions {
+      width: 100%;
+    }
+    .cv-head__actions :global(.pk-button) {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* ---- Rows: label left, content right ---- */
+  .cv-sheet :global(.pk-section__inner) {
+    gap: 0;
+  }
+  .cv-row {
+    display: grid;
+    gap: var(--space-4) var(--space-10);
+    padding-block: var(--space-10);
+    border-top: 1px solid var(--line);
+  }
+  .cv-row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .cv-row:last-child {
+    padding-bottom: 0;
+  }
+  @media (min-width: 900px) {
+    .cv-row {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+  .cv-row__label {
+    color: var(--accent);
+    padding-top: 6px;
+  }
+  .cv-row__body {
+    display: grid;
+    gap: var(--space-10);
+    min-width: 0;
+  }
+
+  .cv-profile {
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+    color: var(--ink-muted);
+  }
+  .cv-profile li {
+    position: relative;
+    padding-left: var(--space-6);
+  }
+  .cv-profile li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .cv-profile li:first-child {
+    font: 400 22px/31px var(--font-sans);
+    color: var(--ink);
+  }
+
+  /* ---- Items ---- */
+  .cv-item {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 82ch;
+  }
+  .cv-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+  .cv-item__title {
+    font: 500 21px/28px var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  .cv-item__at {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+  .cv-item__link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .cv-item__link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  .cv-item__link:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    box-shadow: 0 4px 0 var(--on-focus);
+  }
+  .cv-item__when {
+    font: 500 14px/20px var(--font-mono);
+    color: var(--ink-muted);
+  }
+  .cv-item__summary {
+    color: var(--ink);
+  }
+  .cv-item__case {
+    margin-top: var(--space-2);
+    color: var(--ink-muted);
+  }
+  .bullets {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.1em;
+    color: var(--ink-muted);
+  }
+  .bullets li::marker {
+    color: var(--accent);
+  }
+  .cv-group {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .cv-group__title {
+    color: var(--accent);
+  }
+
+  /* ---- Skills, recognition ---- */
+  .skills {
+    display: grid;
+    margin: 0;
+  }
+  .skills__row {
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .skills__row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  @media (min-width: 560px) {
+    .skills__row {
+      grid-template-columns: 150px 1fr;
+      align-items: baseline;
+    }
+  }
+  .skills dt {
+    font-weight: 500;
+  }
+  .skills dd {
+    margin: 0;
+  }
+  .skills__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .plain {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .plain li {
+    display: grid;
+    gap: 2px;
+  }
+  .plain strong {
+    font-weight: 500;
+  }
+  .plain span {
+    color: var(--ink-muted);
+  }
+
+  .print-only {
+    display: none;
+  }
+
+  /* ---- Print ---- */
+  @media print {
+    @page {
+      margin: 13mm 14mm;
+    }
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.skip-link),
+    .no-print {
+      display: none !important;
+    }
+    .print-only {
+      display: list-item;
+      list-style: none;
+    }
+    :global(body) {
+      font-size: 10pt;
+      line-height: 1.42;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    :global(.pk-section) {
+      padding-block: 0;
+    }
+    :global(.pk-section__inner) {
+      max-width: none;
+      padding-inline: 0;
+    }
+    .cv-head :global(.pk-section__inner) {
+      gap: 0;
+    }
+    .cv-head__row {
+      padding-bottom: 10pt;
+    }
+    .cv-head__copy {
+      gap: 4pt;
+    }
+    .cv-head :global(h1) {
+      font-size: 22pt;
+      line-height: 1.1;
+    }
+    .cv-head__role {
+      font-size: 11pt;
+      line-height: 1.3;
+    }
+    .cv-contact {
+      gap: 2pt 14pt;
+      font-size: 9pt;
+    }
+    .cv-contact :global(.icon) {
+      display: none;
+    }
+    .cv-row,
+    .cv-row:first-child {
+      grid-template-columns: 92pt 1fr;
+      gap: 4pt 14pt;
+      padding-block: 9pt;
+      border-top: 1px solid var(--line);
+    }
+    .cv-row__label {
+      font-size: 8pt;
+      padding-top: 2pt;
+    }
+    .cv-row__body {
+      gap: 9pt;
+    }
+    .cv-profile {
+      gap: 2pt;
+      font-size: 10pt;
+    }
+    .cv-profile li {
+      padding-left: 10pt;
+    }
+    .cv-profile li::before {
+      width: 5pt;
+      top: 0.65em;
+    }
+    .cv-profile li:first-child {
+      font-size: 11pt;
+      line-height: 1.4;
+    }
+    .cv-item {
+      gap: 2pt;
+      max-width: none;
+      break-inside: avoid;
+    }
+    .cv-item__title {
+      font-size: 10.5pt;
+      line-height: 1.3;
+    }
+    .cv-item__when {
+      font-size: 8.5pt;
+      line-height: 1.3;
+    }
+    .bullets {
+      gap: 2pt;
+    }
+    .cv-group {
+      gap: 2pt;
+      margin-top: 4pt;
+    }
+    .cv-group__title {
+      font-size: 7.5pt;
+    }
+    .skills__row,
+    .skills__row:first-child {
+      grid-template-columns: 92pt 1fr;
+      padding-block: 2pt;
+      border: 0;
+    }
+    .skills dt {
+      font-size: 9.5pt;
+    }
+    .skills__tags {
+      gap: 0 8pt;
+    }
+    .skills__tags :global(.pk-tag) {
+      padding: 0;
+      background: none;
+      font-size: 9pt;
+      color: var(--ink-muted);
+    }
+    .plain {
+      gap: 4pt;
+    }
+    .plain span {
+      font-size: 9pt;
+    }
+  }
+</style>
