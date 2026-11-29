@@ -1,7 +1,8 @@
 ---
-// A project in the home-page grid: a muted clip (or the cover image), the linked
-// title and the tagline, then a band strip along the bottom with the status or
-// category and the platforms. The whole tile is the link.
+// A project in the home-page grid: a muted clip (or the cover image) with the
+// linked title and tagline set over its lower part, as on the old site, then a
+// band strip along the bottom with the status or category and the platforms.
+// The whole tile is the link.
 // Clips play only while on screen and stay on their poster under reduced motion.
 import { Image } from 'astro:assets';
 import StatusTag from '../ui/StatusTag.astro';
@@ -26,6 +27,7 @@ const cropStyle = v && (cropTop || cropBottom)
 ---
 
 <article class="tile">
+  <div class="tile__visual" data-theme="night">
   <div class:list={['tile__media', { 'tile__media--cropped': cropStyle }]} style={cropStyle}>
     {
       v ? (
@@ -42,6 +44,7 @@ const cropStyle = v && (cropTop || cropBottom)
       <a class="tile__link" href={p.href}>{p.name}</a>
     </Heading>
     <p class="tile__tagline">{p.tagline}</p>
+  </div>
   </div>
   <div class="tile__tags" data-theme="band">
     {p.status === 'wip' ? <StatusTag status="wip" /> : <Tag>{p.category}</Tag>}
@@ -68,14 +71,14 @@ const cropStyle = v && (cropTop || cropBottom)
 </script>
 
 <style>
-  /* Three rows: clip, text, tag band. Inside a grid that gives each card three
-     tracks (see Projects.astro), the rows are shared across the row of cards, so
-     text and bands line up even when one card's tags wrap. Elsewhere they're auto. */
+  /* Two rows: the visual (clip with the text over it) and the tag band. Inside a
+     grid that gives each card two tracks (see Projects.astro), the rows are shared
+     across the row of cards, so the bands line up. Elsewhere they're auto. */
   .tile {
     position: relative;
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 3;
+    grid-row: span 2;
     row-gap: 0;
     min-width: 0;
     overflow: hidden;
@@ -83,18 +86,52 @@ const cropStyle = v && (cropTop || cropBottom)
     background: var(--surface-card);
     color: var(--ink);
   }
-  .tile__media {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: #000000; /* letterbox behind footage, the same in both sections */
+
+  /* The clip and the text share one grid cell: the clip fills it, the text sits
+     at the bottom. The spacer keeps the visual at least 4:3; longer text makes it
+     taller instead of being cut off. The text block isn't positioned, so the
+     link's hit area (positioned on .tile) still covers the whole card, band included.
+     Always night colours: the text sits on footage. */
+  .tile__visual {
+    isolation: isolate;
+    display: grid;
+    min-width: 0;
+    background: #000000; /* behind footage, whatever the section */
+    color: var(--ink);
   }
-  .tile__media > :global(*) {
+  .tile__visual::before {
+    content: '';
+    grid-area: 1 / 1;
+    aspect-ratio: 4 / 3;
+  }
+  .tile__media {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: -1; /* under the text; .tile__visual's isolation keeps it inside the card */
+    overflow: hidden;
+  }
+  /* Darkens the footage towards the bottom so the text reads on any frame. */
+  .tile__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(5 6 10 / 0) 0%,
+      rgb(5 6 10 / 0) 18%,
+      rgb(5 6 10 / 0.62) 40%,
+      rgb(5 6 10 / 0.88) 62%,
+      rgb(5 6 10 / 0.96) 100%
+    );
+  }
+  .tile__media > :global(:is(video, img)) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.9s var(--ease);
   }
   /* Scale the clip so the cropped band falls outside the frame. */
   .tile__media--cropped > :global(video) {
@@ -102,21 +139,16 @@ const cropStyle = v && (cropTop || cropBottom)
     top: calc(-100% * var(--crop-top) / (1 - var(--crop-top) - var(--crop-bottom)));
     height: calc(100% / (1 - var(--crop-top) - var(--crop-bottom)));
   }
-  .tile__body {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-    padding: var(--space-6);
+  .tile:hover .tile__media > :global(:is(video, img)) {
+    transform: scale(1.035);
   }
-  /* Band strip: the same slate blue as "Shipped at" (data-theme="band"). */
-  .tile__tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    align-content: flex-start; /* tags keep their size when the shared row is taller */
+  .tile__body {
+    grid-area: 1 / 1;
+    align-self: end;
+    display: grid;
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-6);
-    background: var(--bg);
+    padding: var(--space-6);
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
   }
   .tile__title {
     font: 400 26px/32px var(--font-sans);
@@ -131,6 +163,7 @@ const cropStyle = v && (cropTop || cropBottom)
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 1;
     border-radius: inherit;
   }
   .tile:hover .tile__link {
@@ -143,6 +176,7 @@ const cropStyle = v && (cropTop || cropBottom)
     outline: 3px solid transparent;
     background: var(--focus);
     color: var(--on-focus);
+    text-shadow: none;
     box-shadow: 0 -2px var(--focus), 0 4px var(--on-focus);
   }
   .tile:has(.tile__link:focus-visible) {
@@ -150,6 +184,19 @@ const cropStyle = v && (cropTop || cropBottom)
     outline-offset: 3px;
   }
   .tile__tagline {
-    color: var(--ink-muted);
+    font: 400 16px/24px var(--font-sans);
+    color: var(--ink);
+    opacity: 0.88;
+  }
+
+  /* Band strip: the same slate blue as "Shipped at" (data-theme="band"). */
+  .tile__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start; /* tags keep their size when the shared row is taller */
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-6);
+    background: var(--bg);
   }
 </style>
