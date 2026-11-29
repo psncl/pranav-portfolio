@@ -12,6 +12,7 @@ import { SKILL_GROUPS } from '../content.config';
 import { formatMB, formatPeriod, percentSmaller, yearOf } from './format';
 // The file() loader returns entries sorted by id; we keep the order they're written in instead.
 import skillsFile from '../content/skills.json';
+import achievementsFile from '../content/achievements.json';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -212,12 +213,16 @@ async function build(): Promise<Content> {
 
   // --- achievements --------------------------------------------------------
   const roleIds = new Set(roleEntries.map((e) => e.id));
-  const achievements: Achievement[] = achEntries.map(({ id, data }) => {
+  // Shown in the order they're written in achievements.json (the loader sorts by id).
+  const achievementOrder = new Map(achievementsFile.map((a, i) => [a.id, i]));
+  const achievements: Achievement[] = [...achEntries]
+    .sort((a, b) => (achievementOrder.get(a.id) ?? Infinity) - (achievementOrder.get(b.id) ?? Infinity))
+    .map(({ id, data }) => {
     const where = `achievements.json "${id}"`;
     if (data.role && !roleIds.has(data.role.id)) err(where, `unknown role "${data.role.id}" (expected a file name in src/content/roles/)`);
     const { organization, role, ...rest } = data;
     return { ...rest, organization: organization ? org(organization, where) : undefined, roleId: role?.id };
-  });
+    });
 
   // --- roles ---------------------------------------------------------------
   const roles: Role[] = roleEntries

@@ -26,7 +26,7 @@ Sentences in prose fields (`headline`, `points`, `summary`, …) can still menti
 | `organizations.json` | Companies, schools, platforms (Upwork) | array, each with `id` |
 | `skills.json` | Every language, API, engine, tool, platform and technique, **in display order** | array, each with `id` |
 | `education.json` | Degrees | array, each with `id` |
-| `achievements.json` | Awards, patents | array, each with `id` |
+| `achievements.json` | Awards, patents, **in display order** | array, each with `id` |
 | `testimonials.json` | Recommendations | array, each with `id` |
 | `roles/<id>.json` | One job each | one object; the **file name is the id** |
 | `projects/<id>.json` | One project each. The file name is the URL: `/projects/<id>/` | one object |
