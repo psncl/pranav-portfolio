@@ -1,0 +1,82 @@
+---
+// The project's facts beside its overview: status, role, year, last update,
+// platforms, coursework and the stack. Hairline rows, no card.
+import StatusTag from '../ui/StatusTag.astro';
+import Tag from '../ui/Tag.astro';
+import { formatDate } from '../../lib/format';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const rows = [
+  ['Role', p.role],
+  ['Year', p.year],
+  p.updated && ['Last update', formatDate(p.updated)],
+  p.platforms.length > 0 && ['Platforms', p.platforms.map((pl) => pl.name).join(', ')],
+  p.education && ['Coursework', `${p.education.course}, ${p.education.organization.name}`],
+].filter((r): r is [string, string] => Boolean(r));
+---
+
+<dl class="facts">
+  <div class="facts__row">
+    <dt>Status</dt>
+    <dd><StatusTag status={p.status} /></dd>
+  </div>
+  {
+    rows.map(([k, v]) => (
+      <div class="facts__row">
+        <dt>{k}</dt>
+        <dd>{v}</dd>
+      </div>
+    ))
+  }
+  <div class="facts__row">
+    <dt>Stack</dt>
+    <dd>
+      <ul class="facts__tags" aria-label="Stack">
+        {
+          p.tech.map((t) => (
+            <li>
+              <Tag variant="code">{t.name}</Tag>
+            </li>
+          ))
+        }
+      </ul>
+    </dd>
+  </div>
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    margin: 0;
+    align-content: start;
+  }
+  .facts__row {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .facts__row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font: 400 15px/22px var(--font-sans);
+    color: var(--ink-muted);
+  }
+  dd {
+    margin: 0;
+    font: 500 17px/26px var(--font-sans);
+  }
+  .facts__tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-1);
+  }
+</style>

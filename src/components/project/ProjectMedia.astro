@@ -1,0 +1,142 @@
+---
+// The big picture at the top of a project page: the clip (muted, looping, with
+// controls, playing only while on screen), a click-to-load YouTube video, or the
+// cover image. Always on black, whatever the section.
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const v = p.video;
+const sizes = '(min-width: 1180px) 1116px, 100vw';
+const widths = [800, 1400, 2000];
+
+// A captured window bar is cut off by shifting the clip up inside a shorter frame.
+const cropTop = v?.cropTop ?? 0;
+const frameStyle = v && `aspect-ratio: ${v.width} / ${v.height - cropTop}; --crop: ${(cropTop / v.height).toFixed(4)}`;
+const caption = v?.caption;
+---
+
+<figure class="media">
+  {
+    v ? (
+      <div class:list={['media__frame', { 'media__frame--cropped': cropTop }]} style={frameStyle}>
+        <video
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster={v.poster}
+          width={v.width}
+          height={v.height}
+          aria-label={`${p.name}: video demo`}
+          data-autoplay>
+          {v.srcSmall && <source src={v.srcSmall} type="video/mp4" media="(max-width: 700px)" />}
+          <source src={v.src} type="video/mp4" />
+        </video>
+      </div>
+    ) : p.youtube ? (
+      <div class="media__frame media__frame--youtube" data-youtube={p.youtube}>
+        <Image src={p.image.src} alt={p.image.alt} widths={widths} sizes={sizes} loading="eager" fetchpriority="high" />
+        <button class="media__play" type="button">
+          <Icon name="youtube" size={22} />
+          <span>Play video<span class="sr-only">: {p.name} (loads YouTube)</span></span>
+        </button>
+      </div>
+    ) : (
+      <div class="media__frame">
+        <Image src={p.image.src} alt={p.image.alt} widths={widths} sizes={sizes} loading="eager" fetchpriority="high" />
+      </div>
+    )
+  }
+  {caption && <figcaption class="small media__caption">{caption}</figcaption>}
+</figure>
+
+<script>
+  import '../../scripts/autoplay';
+
+  // Click-to-load YouTube: no third-party requests until the visitor asks for the video.
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(box.dataset.youtube!)}?autoplay=1&rel=0`;
+      iframe.title = 'YouTube video player';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      box.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .media {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    min-width: 0;
+  }
+  .media__frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: #000000; /* behind footage, whatever the section */
+  }
+  .media__frame > :global(:is(video, img, iframe)) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .media__frame--cropped > :global(video) {
+    position: absolute;
+    left: 0;
+    top: calc(-100% * var(--crop) / (1 - var(--crop)));
+    height: calc(100% / (1 - var(--crop)));
+  }
+  .media__frame--youtube {
+    aspect-ratio: 16 / 9;
+  }
+  .media__frame--youtube > :global(:is(img, iframe)) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+  .media__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: var(--radius-button);
+    background: var(--action);
+    color: var(--on-action);
+    font: 500 18px/1 var(--font-sans);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease);
+  }
+  .media__play:hover {
+    background: var(--action-hover);
+  }
+  .media__play:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    box-shadow: 0 4px 0 var(--on-focus);
+  }
+  /* As wide as the media it describes: a one-sentence caption stays on one line. */
+  .media__caption {
+    color: var(--ink-muted);
+  }
+</style>

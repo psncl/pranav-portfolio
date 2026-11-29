@@ -1,0 +1,374 @@
+---
+// A project page, one per file in src/content/projects/.
+// Sections alternate from the night header and always end on day, above the night footer:
+//   header (night) → overview (day) → the build: highlights, known issues, roadmap,
+//   gallery (night) → more projects (day).
+// A project with nothing for "the build" shows the other projects in its overview.
+import type { GetStaticPaths } from 'astro';
+import { getContent, type Project } from '../../lib/content';
+import { formatDate } from '../../lib/format';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/ui/Section.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import StatusTag from '../../components/ui/StatusTag.astro';
+import Tag from '../../components/ui/Tag.astro';
+import StatGrid from '../../components/ui/StatGrid.astro';
+import Stat from '../../components/ui/Stat.astro';
+import ProjectMedia from '../../components/project/ProjectMedia.astro';
+import ProjectFacts from '../../components/project/ProjectFacts.astro';
+import MoreProjects from '../../components/project/MoreProjects.astro';
+
+export const getStaticPaths = (async () => {
+  const { projects } = await getContent();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const { site, projects } = await getContent();
+const others = projects.filter((x) => x.id !== p.id);
+
+const hasBuild = p.highlights.length > 0 || p.knownIssues.length > 0 || p.roadmap.length > 0 || p.gallery.length > 0;
+const hasNotes = p.knownIssues.length > 0 || p.roadmap.length > 0;
+const headerTags = [p.year, ...p.platforms.map((pl) => pl.name)];
+const description = `${p.tagline} ${p.summary}`.slice(0, 300);
+---
+
+<BaseLayout title={`${p.title} | ${site.name}`} description={description}>
+  <Section theme="night" id="project" class="project-head" aria-labelledby="project-title">
+    <nav class="crumbs small" aria-label="Breadcrumb">
+      <ol>
+        <li><a class="pk-link" href="/">Home</a></li>
+        <li><a class="pk-link" href="/#projects">Projects</a></li>
+        <li><span aria-current="page">{p.name}</span></li>
+      </ol>
+    </nav>
+
+    <header class="project-head__copy">
+      <p class="eyebrow project-head__eyebrow">{p.category}</p>
+      <h1 id="project-title" class="heading-xl">{p.title}</h1>
+      <p class="lead project-head__tagline">{p.tagline}</p>
+      <div class="project-head__tags">
+        <StatusTag status={p.status} />
+        {p.updated && <Tag>Updated {formatDate(p.updated)}</Tag>}
+        {headerTags.map((t) => <Tag>{t}</Tag>)}
+      </div>
+      {p.updateNote && <p class="small project-head__note">{p.updateNote}</p>}
+      {
+        p.links.length > 0 && (
+          <div class="project-head__actions">
+            {p.links.map((l, i) => (
+              <Button href={l.url} variant={i === 0 ? 'primary' : 'secondary'} arrow={false} target="_blank" rel="noopener">
+                {l.icon && <Icon name={l.icon} size={18} />}
+                {l.label}
+              </Button>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <ProjectMedia project={p} />
+  </Section>
+
+  <Section theme="day" id="overview" title="Overview">
+    {
+      p.metrics.length > 0 && (
+        <StatGrid label="Results">
+          {p.metrics.map((m) => (
+            <Stat value={m.value} label={m.label} />
+          ))}
+        </StatGrid>
+      )
+    }
+    <div class="overview">
+      <div class="prose">
+        {p.overview.map((para) => <p>{para}</p>)}
+        {
+          p.architecture && (
+            <>
+              <h3 class="heading-m">Architecture</h3>
+              <p>{p.architecture}</p>
+            </>
+          )
+        }
+      </div>
+      <aside aria-label="Project facts">
+        <ProjectFacts project={p} />
+      </aside>
+    </div>
+    {!hasBuild && <MoreProjects projects={others} />}
+  </Section>
+
+  {
+    hasBuild && (
+      <Section theme="night" id="build" title={p.highlights.length ? p.highlightsTitle : undefined}>
+        {p.highlights.length > 0 && (
+          <ul class="checklist" role="list">
+            {p.highlights.map((h) => (
+              <li>
+                <Icon name="check" class="checklist__icon" />
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {hasNotes && (
+          <div class="notes">
+            {p.knownIssues.length > 0 && (
+              <div class="notes__block">
+                <h3 class="heading-l">Known issues</h3>
+                <ul class="issues" role="list">
+                  {p.knownIssues.map((k) => (
+                    <li>
+                      <Icon name="alert" class="issues__icon" />
+                      <span>{k}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {p.roadmap.length > 0 && (
+              <div class="notes__block">
+                <h3 class="heading-l">Roadmap</h3>
+                <ol class="roadmap">
+                  {p.roadmap.map((r, i) => (
+                    <li>
+                      <span class="roadmap__step code">{String(i + 1).padStart(2, '0')}</span>
+                      <span>
+                        {r}
+                        {i === 0 && p.status === 'wip' && (
+                          <>
+                            {' '}
+                            <Tag variant="wip">Next up</Tag>
+                          </>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+        )}
+
+        {p.gallery.length > 0 && (
+          <div class="gallery-block">
+            <h3 class="heading-l">From the source</h3>
+            <div class="gallery">
+              {p.gallery.map((g) => (
+                <figure class="shot">
+                  <a class="shot__link" href={g.src.src} target="_blank" rel="noopener">
+                    {/* The original as is: resizing code screenshots makes them bigger, not smaller. */}
+                    <img src={g.src.src} width={g.src.width} height={g.src.height} alt={g.alt} loading="lazy" decoding="async" />
+                    <span class="sr-only">Open full size: {g.title}</span>
+                  </a>
+                  <figcaption>
+                    <strong class="shot__title">{g.title}</strong>
+                    {g.caption && <span class="small shot__caption">{g.caption}</span>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+      </Section>
+    )
+  }
+
+  {
+    hasBuild && (
+      <Section theme="day" id="more" aria-labelledby="more-title">
+        <MoreProjects projects={others} />
+      </Section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* ---- Header ---- */
+  .crumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    color: var(--ink-muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--line-strong);
+  }
+  .crumbs [aria-current] {
+    color: var(--ink-muted);
+  }
+  .project-head__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+  .project-head__eyebrow {
+    color: var(--accent);
+    margin-bottom: calc(var(--space-2) * -1);
+  }
+  .project-head__tagline {
+    color: var(--ink-muted);
+  }
+  .project-head__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .project-head__note {
+    color: var(--ink-muted);
+  }
+  .project-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+  /* The page title sits closer to the top than a home section's. */
+  .project-head {
+    padding-top: var(--space-10);
+  }
+  @media (max-width: 479.98px) {
+    .project-head__actions :global(.pk-button) {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* ---- Overview ---- */
+  .overview {
+    display: grid;
+    gap: var(--space-10);
+  }
+  .prose {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+    align-content: start;
+  }
+  .prose h3 {
+    margin-top: var(--space-6);
+  }
+  @media (min-width: 900px) {
+    .overview {
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+      gap: var(--space-15);
+    }
+  }
+
+  /* ---- The build ---- */
+  .checklist,
+  .issues {
+    list-style: none;
+    display: grid;
+  }
+  .checklist {
+    column-gap: var(--space-8);
+  }
+  @media (min-width: 900px) {
+    .checklist {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .checklist li,
+  .issues li,
+  .roadmap li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .checklist :global(.checklist__icon) {
+    margin-top: 4px;
+    color: var(--accent);
+  }
+  .issues :global(.issues__icon) {
+    margin-top: 4px;
+    color: var(--ink-muted);
+  }
+  .notes {
+    display: grid;
+    gap: var(--space-15);
+    margin-top: var(--space-10);
+  }
+  .notes__block {
+    display: grid;
+    gap: var(--space-6);
+    align-content: start;
+  }
+  @media (min-width: 900px) {
+    .notes {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+    }
+  }
+  .roadmap {
+    list-style: none;
+    display: grid;
+  }
+  .roadmap__step {
+    color: var(--accent);
+    padding-top: 3px;
+  }
+  .roadmap :global(.pk-tag) {
+    vertical-align: 2px;
+  }
+
+  .gallery-block {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-10);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .shot {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    min-width: 0;
+  }
+  .shot__link {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+  }
+  .shot__link :global(img) {
+    width: 100%;
+    height: auto;
+    transition: transform 0.9s var(--ease);
+  }
+  .shot__link:hover :global(img) {
+    transform: scale(1.02);
+  }
+  .shot__link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  .shot figcaption {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .shot__title {
+    font: 500 19px/26px var(--font-sans);
+  }
+  .shot__caption {
+    color: var(--ink-muted);
+  }
+</style>

@@ -47,7 +47,10 @@ const NAV = [
               </li>
             ) : (
               <li>
-                <a href={`/#${item.hash}`} data-nav-link={item.hash}>
+                <a
+                  href={`/#${item.hash}`}
+                  data-nav-link={item.hash}
+                  aria-current={item.hash === 'projects' && path.startsWith('/projects/') ? 'page' : undefined}>
                   {item.label}
                 </a>
               </li>

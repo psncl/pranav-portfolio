@@ -1,0 +1,45 @@
+---
+// The other projects, as the home-page tiles, closing a project page.
+import Button from '../ui/Button.astro';
+import ProjectTile from '../home/ProjectTile.astro';
+import type { Project } from '../../lib/content';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div class="more">
+  <h2 id="more-title" class="heading-xl">More projects</h2>
+  <ul class="more__grid" role="list" aria-labelledby="more-title">
+    {
+      projects.map((p) => (
+        <li>
+          <ProjectTile project={p} />
+        </li>
+      ))
+    }
+  </ul>
+  <div>
+    <Button href="/#projects" variant="secondary">All projects on the home page</Button>
+  </div>
+</div>
+
+<style>
+  .more {
+    display: grid;
+    gap: var(--space-10);
+  }
+  .more__grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-8);
+  }
+  .more__grid > li {
+    display: grid;
+    min-width: 0;
+  }
+</style>
