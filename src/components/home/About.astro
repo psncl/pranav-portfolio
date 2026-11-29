@@ -95,6 +95,7 @@ const awards = achievements.filter((a) => a.kind === 'personal');
   .about__portrait {
     margin: 0;
     display: grid;
+    align-content: start;
     gap: var(--space-3);
     max-width: 380px;
   }
@@ -173,6 +174,7 @@ const awards = achievements.filter((a) => a.kind === 'personal');
   @media (min-width: 900px) {
     .about {
       grid-template-columns: 340px minmax(0, 1fr);
+      align-items: start;
       gap: var(--space-15);
     }
   }

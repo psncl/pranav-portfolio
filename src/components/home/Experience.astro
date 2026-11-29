@@ -37,6 +37,7 @@ const withImpact = roles.filter((r) => r.impact.length);
     list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    align-items: start; /* cards keep their own height; no stretched empty space */
     gap: var(--space-8);
   }
   .role-grid > li {
