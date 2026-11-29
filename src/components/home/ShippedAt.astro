@@ -1,0 +1,195 @@
+---
+// "Shipped at": a slim band strip under the hero with the employers where the
+// work shipped, scrolling past. CSS-only animation; it pauses on hover and with
+// the pause button (shown once the script runs), and stays still under reduced
+// motion. Screen readers get the list once: the repeats are aria-hidden.
+import Icon from '../ui/Icon.astro';
+import type { Role } from '../../lib/content';
+
+interface Props {
+  roles: Role[];
+}
+
+const { roles } = Astro.props;
+// Employers with measured outcomes, newest first, each named once.
+const names = [...new Set(roles.filter((r) => r.impact.length).map((r) => r.organization.name))];
+// The track holds two identical halves and slides by one half. Each half repeats
+// the list so it is wider than the strip even with few names.
+const REPEATS_PER_HALF = 3;
+const copies = REPEATS_PER_HALF * 2;
+---
+
+{
+  names.length > 0 && (
+    <section class="shipped" data-theme="band" aria-labelledby="shipped-title">
+      <div class="shipped__inner">
+        <h2 id="shipped-title" class="shipped__label">
+          Shipped at
+        </h2>
+        <div class="shipped__marquee" data-marquee>
+          <div class="shipped__track" style={`--names: ${names.length}`}>
+            {Array.from({ length: copies }, (_, i) => (
+              <ul class="shipped__group" aria-hidden={i > 0 ? 'true' : undefined} role="list">
+                {names.map((n) => (
+                  <li>{n}</li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <button class="shipped__pause" type="button" aria-pressed="false" data-marquee-toggle hidden>
+          <span class="sr-only">Pause scrolling names</span>
+          <Icon name="pause" size={18} class="shipped__icon-pause" />
+          <Icon name="play" size={18} class="shipped__icon-play" />
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+  const marquee = document.querySelector<HTMLElement>('[data-marquee]');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (toggle && marquee && !reduceMotion) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const paused = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(paused));
+      marquee.toggleAttribute('data-paused', paused);
+    });
+  }
+</script>
+
+<style>
+  .shipped {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .shipped__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-8);
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-block: var(--space-6);
+    padding-left: max(var(--space-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  }
+  .shipped__label {
+    flex: none;
+    font: 600 15px/20px var(--font-sans);
+    letter-spacing: 0;
+  }
+  .shipped__marquee {
+    flex: 1 1 320px;
+    min-width: 0;
+    overflow: hidden;
+    /* Names fade in and out at the edges, as in a ticker. */
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .shipped__track {
+    display: flex;
+    width: max-content;
+    animation: shipped-scroll calc(var(--names) * 9s) linear infinite;
+  }
+  .shipped__marquee:hover .shipped__track,
+  .shipped__marquee[data-paused] .shipped__track {
+    animation-play-state: paused;
+  }
+  .shipped__group {
+    list-style: none;
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+  .shipped__group li {
+    padding-inline: var(--space-8);
+    font: 500 17px/24px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  @keyframes shipped-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .shipped__pause {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: inset 0 0 0 2px var(--line-strong);
+  }
+  .shipped__pause[hidden] {
+    display: none;
+  }
+  .shipped__pause:hover {
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  .shipped__pause:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    color: var(--on-focus);
+    box-shadow: 0 4px 0 var(--on-focus);
+  }
+  .shipped__pause :global(.shipped__icon-play),
+  .shipped__pause[aria-pressed='true'] :global(.shipped__icon-pause) {
+    display: none;
+  }
+  .shipped__pause[aria-pressed='true'] :global(.shipped__icon-play) {
+    display: block;
+  }
+
+  /* Still: one copy of the list, wrapping, no fade. */
+  @media (prefers-reduced-motion: reduce) {
+    .shipped__marquee {
+      mask-image: none;
+    }
+    .shipped__track {
+      width: auto;
+      animation: none;
+    }
+    .shipped__group {
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: wrap;
+      gap: var(--space-2) 0;
+    }
+    .shipped__group[aria-hidden] {
+      display: none;
+    }
+    .shipped__group li {
+      padding-inline: 0 var(--space-8);
+    }
+  }
+
+  @media (max-width: 639.98px) {
+    .shipped__label {
+      flex-basis: 100%;
+    }
+  }
+  @media (min-width: 640px) {
+    .shipped__inner {
+      padding-left: max(var(--space-6), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+    }
+  }
+  @media (min-width: 1024px) {
+    .shipped__inner {
+      padding-left: max(var(--space-8), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--space-8), env(safe-area-inset-right, 0px));
+    }
+  }
+</style>

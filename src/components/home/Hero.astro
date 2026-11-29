@@ -1,6 +1,6 @@
 ---
-// Home hero: the first, night section. Name, role, one line, two actions and
-// where the work shipped, over the live wormhole sketch.
+// Home hero: the first, night section. Name, role, one line and two actions,
+// over the live wormhole sketch. "Shipped at" follows as its own strip.
 import Section from '../ui/Section.astro';
 import Button from '../ui/Button.astro';
 import HeroSketch from './HeroSketch.astro';
@@ -10,9 +10,7 @@ interface Props {
   content: Content;
 }
 
-const { site, roles, featuredProject } = Astro.props.content;
-// Employers with measured outcomes, newest first, each named once.
-const shippedAt = [...new Set(roles.filter((r) => r.impact.length).map((r) => r.organization.short))];
+const { site, featuredProject } = Astro.props.content;
 ---
 
 <Section theme="night" id="intro" class="hero" aria-labelledby="hero-title">
@@ -33,18 +31,6 @@ const shippedAt = [...new Set(roles.filter((r) => r.impact.length).map((r) => r.
       <Button href="#projects">See my work</Button>
       <Button href="#contact" variant="secondary" arrow={false}>Get in touch</Button>
     </div>
-    {
-      shippedAt.length > 0 && (
-        <div class="hero__orgs">
-          <p class="eyebrow hero__orgs-label">Shipped at</p>
-          <ul>
-            {shippedAt.map((org) => (
-              <li>{org}</li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
   </div>
   {
     featuredProject && (
@@ -95,27 +81,6 @@ const shippedAt = [...new Set(roles.filter((r) => r.impact.length).map((r) => r.
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-8);
-  }
-  .hero__orgs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-6);
-    width: 100%;
-    margin-top: var(--space-10);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
-  }
-  .hero__orgs-label {
-    color: var(--ink-muted);
-  }
-  .hero__orgs ul {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-6);
-    font: 500 20px/28px var(--font-sans);
-    letter-spacing: -0.01em;
   }
   .hero__caption {
     display: none;

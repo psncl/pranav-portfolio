@@ -3,6 +3,7 @@
 import { getContent } from '../lib/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
+import ShippedAt from '../components/home/ShippedAt.astro';
 import Highlights from '../components/home/Highlights.astro';
 import Projects from '../components/home/Projects.astro';
 import Experience from '../components/home/Experience.astro';
@@ -15,6 +16,7 @@ const { site } = content;
 
 <BaseLayout title={site.seo.title} description={site.seo.description}>
   <Hero content={content} />
+  <ShippedAt roles={content.roles} />
   <Highlights stats={site.stats} />
   <Projects content={content} />
   <Experience content={content} />
