@@ -48,7 +48,7 @@ const projectMeta = (p: (typeof projects)[number]) =>
               <li>
                 <a href={linkedin.url} rel="me noopener" target="_blank">
                   <Icon name="linkedin" size={16} />
-                  <span>{linkedin.handle}</span>
+                  <span>LinkedIn</span>
                 </a>
               </li>
             )
@@ -58,7 +58,7 @@ const projectMeta = (p: (typeof projects)[number]) =>
               <li>
                 <a href={github.url} rel="me noopener" target="_blank">
                   <Icon name="github" size={16} />
-                  <span>{github.handle}</span>
+                  <span>GitHub</span>
                 </a>
               </li>
             )
@@ -70,10 +70,6 @@ const projectMeta = (p: (typeof projects)[number]) =>
         <Button variant="secondary" data-print hidden>
           <Icon name="download" size={18} />
           Save as PDF
-        </Button>
-        <Button href={`mailto:${site.email}`} arrow={false}>
-          <Icon name="mail" size={18} />
-          Email me
         </Button>
       </div>
     </header>
@@ -511,10 +507,14 @@ const projectMeta = (p: (typeof projects)[number]) =>
       color: inherit;
       text-decoration: none;
     }
-    :global(.pk-section) {
-      padding-block: 0;
+    /* Section.astro's own rules are scoped, so they outrank a bare :global() here:
+       !important strips its padding, and the inner rule is qualified to win. */
+    .cv-head,
+    .cv-sheet {
+      padding-block: 0 !important;
     }
-    :global(.pk-section__inner) {
+    .cv-head :global(.pk-section__inner),
+    .cv-sheet :global(.pk-section__inner) {
       max-width: none;
       padding-inline: 0;
     }
@@ -543,7 +543,8 @@ const projectMeta = (p: (typeof projects)[number]) =>
       display: none;
     }
     .cv-row,
-    .cv-row:first-child {
+    .cv-row:first-child,
+    .cv-row:last-child {
       grid-template-columns: 92pt 1fr;
       gap: 4pt 14pt;
       padding-block: 9pt;
@@ -553,11 +554,25 @@ const projectMeta = (p: (typeof projects)[number]) =>
       font-size: 8pt;
       padding-top: 2pt;
     }
-    .cv-row__body {
-      gap: 9pt;
+    /* Chrome overlaps nested grids split across a page break, so in print the
+       stacks inside a row are plain blocks, spaced with margins. */
+    .cv-row__body,
+    .cv-profile,
+    .cv-item,
+    .cv-group,
+    .bullets {
+      display: block;
+    }
+    .cv-row__body > * + * {
+      margin-top: 9pt;
+    }
+    .cv-profile li + li,
+    .cv-item > * + *,
+    .cv-group > * + *,
+    .bullets li + li {
+      margin-top: 2pt;
     }
     .cv-profile {
-      gap: 2pt;
       font-size: 10pt;
     }
     .cv-profile li {
@@ -572,8 +587,17 @@ const projectMeta = (p: (typeof projects)[number]) =>
       line-height: 1.4;
     }
     .cv-item {
-      gap: 2pt;
       max-width: none;
+    }
+    /* Long roles may split across pages, but a heading stays with what follows
+       it and a single bullet or entry never splits. */
+    .cv-item__head,
+    .cv-group__title {
+      break-after: avoid;
+    }
+    .bullets li,
+    .plain li,
+    .skills__row {
       break-inside: avoid;
     }
     .cv-item__title {
@@ -584,12 +608,8 @@ const projectMeta = (p: (typeof projects)[number]) =>
       font-size: 8.5pt;
       line-height: 1.3;
     }
-    .bullets {
-      gap: 2pt;
-    }
-    .cv-group {
-      gap: 2pt;
-      margin-top: 4pt;
+    .cv-item > .cv-group {
+      margin-top: 6pt;
     }
     .cv-group__title {
       font-size: 7.5pt;
