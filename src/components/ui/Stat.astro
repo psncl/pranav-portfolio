@@ -1,7 +1,11 @@
 ---
 // One measured result: big figure (unit in accent) above a label giving its context.
 // Use inside StatGrid. Values come from getContent(), never typed by hand.
-// `context` names where it happened (an employer or project); with `href` it links to the story.
+// `context` names where it happened (an employer or project).
+// With `href` the whole stat is one link: a north-east arrow sits top-right, and on
+// hover the arrow moves further out and the text turns accent.
+import Icon from './Icon.astro';
+
 interface Props {
   value: string;
   unit?: string;
@@ -10,44 +14,43 @@ interface Props {
   href?: string;
 }
 const { value, unit, label, context, href } = Astro.props;
+const Tag = href ? 'a' : 'div';
 ---
 
-<div class="pk-stat">
-  <dt class="pk-stat__label">
-    {label}
-    {
-      context && (
-        <span class="pk-stat__context">
-          {href ? (
-            <a class="pk-link" href={href}>
-              {context}
-            </a>
-          ) : (
-            context
-          )}
-        </span>
-      )
-    }
-  </dt>
-  <dd class="pk-stat__value">{value}{unit && <span class="pk-stat__unit">{unit}</span>}</dd>
-</div>
+<li class="pk-stat-item">
+  <Tag class:list={['pk-stat', { 'pk-stat--link': href }]} href={href}>
+    <span class="pk-stat__value">{value}{unit && <span class="pk-stat__unit">{unit}</span>}</span>
+    <span class="pk-stat__label">{label}</span>
+    {context && <span class="pk-stat__context">{context}</span>}
+    {href && <Icon name="arrowUpRight" size={22} class="pk-stat__arrow" />}
+  </Tag>
+</li>
 
 <style>
+  .pk-stat-item {
+    display: grid;
+    min-width: 0;
+  }
   .pk-stat {
+    position: relative;
     display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
     padding-top: var(--space-4);
     border-top: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pk-stat--link {
+    padding-right: var(--space-8); /* room for the arrow */
+    transition: border-color var(--duration) var(--ease);
   }
   .pk-stat__value {
-    margin: 0;
     font: 400 40px/44px var(--font-sans);
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
+    transition: color var(--duration) var(--ease);
   }
   .pk-stat__unit {
     color: var(--accent);
@@ -56,17 +59,54 @@ const { value, unit, label, context, href } = Astro.props;
     font: 400 15px/22px var(--font-sans);
     color: var(--ink-muted);
     max-width: 30ch;
+    transition: color var(--duration) var(--ease);
   }
   .pk-stat__context {
-    display: block;
-    margin-top: var(--space-1);
-    color: var(--ink);
-    font-weight: 500;
+    margin-top: calc(var(--space-2) * -1);
+    font: 500 15px/22px var(--font-sans);
+    transition: color var(--duration) var(--ease);
   }
+  .pk-stat :global(.pk-stat__arrow) {
+    position: absolute;
+    top: var(--space-4);
+    right: 0;
+    color: var(--ink-muted);
+    transition:
+      transform var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  /* Hover: the arrow heads further north-east and the text turns accent. */
+  .pk-stat--link:hover {
+    border-top-color: var(--accent);
+  }
+  .pk-stat--link:hover :is(.pk-stat__value, .pk-stat__label, .pk-stat__context),
+  .pk-stat--link:hover :global(.pk-stat__arrow) {
+    color: var(--accent);
+  }
+  .pk-stat--link:hover :global(.pk-stat__arrow) {
+    transform: translate(4px, -4px);
+  }
+
+  .pk-stat--link:focus-visible {
+    outline: 3px solid transparent;
+    background: var(--focus);
+    box-shadow: 0 4px 0 var(--on-focus);
+  }
+  .pk-stat--link:focus-visible :is(.pk-stat__value, .pk-stat__unit, .pk-stat__label, .pk-stat__context),
+  .pk-stat--link:focus-visible :global(.pk-stat__arrow) {
+    color: var(--on-focus);
+  }
+
   @media (min-width: 768px) {
     .pk-stat__value {
       font-size: 56px;
       line-height: 56px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pk-stat--link:hover :global(.pk-stat__arrow) {
+      transform: none;
     }
   }
 </style>
